@@ -64,6 +64,7 @@ class EPTEC_Sidebar {
 	 */
 	private function __construct() {
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_assets' ) );
+		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_free_zone_assets' ), 1 );
 		add_filter( 'render_block', array( $this, 'filter_content_block' ), 10, 2 );
 	}
 
@@ -78,7 +79,27 @@ class EPTEC_Sidebar {
 				array(),
 				EPTEC_VERSION
 			);
+
+			wp_add_inline_style( self::STYLE_HANDLE, $this->stacked_css() );
 		}
+	}
+
+	/**
+	 * CSS placing the sidebar above or below the content on tablets and phones.
+	 *
+	 * @return string
+	 */
+	public function stacked_css() {
+		$breakpoints = EPTEC_Settings::breakpoints();
+
+		return sprintf(
+			'@media (max-width:%dpx){' .
+			'.eptec-layout{grid-template-columns:minmax(0,1fr)}' .
+			'.eptec-layout>.eptec-sidebar,.eptec-layout>.eptec-layout__main{grid-row:auto;grid-column:1}' .
+			'.eptec-layout--mobile-after>.eptec-sidebar{order:2}' .
+			'}',
+			$breakpoints['tablet']
+		);
 	}
 
 	/**
@@ -97,13 +118,15 @@ class EPTEC_Sidebar {
 	 * @return bool
 	 */
 	public function is_enabled( $event_id ) {
+		$settings = EPTEC_Settings::get();
+
 		/**
 		 * Filters whether the sidebar is shown.
 		 *
-		 * @param bool $enabled  Default true.
+		 * @param bool $enabled  Default from the settings, true.
 		 * @param int  $event_id Event ID.
 		 */
-		return (bool) apply_filters( 'eptec_sidebar_enabled', true, $event_id );
+		return (bool) apply_filters( 'eptec_sidebar_enabled', ! empty( $settings['sidebar']['enabled'] ), $event_id );
 	}
 
 	/**
@@ -136,7 +159,23 @@ class EPTEC_Sidebar {
 				'block'     => 'tribe/event-organizer',
 				'instances' => array( $this, 'default_organizer_instances' ),
 			),
+			'free'      => array(
+				'label'    => __( 'More information', 'event-pages-for-the-events-calendar' ),
+				'callback' => array( $this, 'render_free_zone' ),
+			),
 		);
+
+		$sections = $this->apply_settings( $sections );
+
+		// Without the hero, the status (canceled, postponed...) opens the sidebar.
+		if ( ! EPTEC_Event_Hero::instance()->is_enabled( $event_id ) ) {
+			$sections = array(
+				'status' => array(
+					'label'    => __( 'Status', 'event-pages-for-the-events-calendar' ),
+					'callback' => array( $this, 'render_status' ),
+				),
+			) + $sections;
+		}
 
 		/**
 		 * Filters the sidebar sections, in display order.
@@ -151,6 +190,10 @@ class EPTEC_Sidebar {
 		 * organizer...). When the content has none, it renders the attribute
 		 * sets returned by the optional `instances` callback, or the block once
 		 * with its defaults. `attrs`, when given, override those attributes.
+		 *
+		 * The sections arrive ordered and filtered by the settings. `devices`
+		 * lists the screens a section is shown on (`desktop`, `tablet`,
+		 * `mobile`); without it, a section is shown everywhere.
 		 *
 		 * @param array<string, array> $sections Sections keyed by ID.
 		 * @param int                  $event_id Event ID.
@@ -168,18 +211,20 @@ class EPTEC_Sidebar {
 		/**
 		 * Filters the side of the sidebar on wide screens.
 		 *
-		 * @param string $position `right` (default) or `left`.
+		 * @param string $position `right` or `left`, default from the settings.
 		 * @param int    $event_id Event ID.
 		 */
-		$position = 'left' === apply_filters( 'eptec_sidebar_position', 'right', $event_id ) ? 'left' : 'right';
+		$settings = EPTEC_Settings::get();
+		$position = 'left' === apply_filters( 'eptec_sidebar_position', $settings['sidebar']['position'], $event_id ) ? 'left' : 'right';
 
 		/**
 		 * Filters where the sidebar goes on small screens.
 		 *
-		 * @param string $position `before` the content (default) or `after` it.
+		 * @param string $position `before` or `after` the content, default
+		 *                         from the settings.
 		 * @param int    $event_id Event ID.
 		 */
-		$mobile = 'after' === apply_filters( 'eptec_sidebar_mobile_position', 'before', $event_id ) ? 'after' : 'before';
+		$mobile = 'after' === apply_filters( 'eptec_sidebar_mobile_position', $settings['sidebar']['mobile_position'], $event_id ) ? 'after' : 'before';
 
 		return array(
 			'eptec-layout',
@@ -199,6 +244,9 @@ class EPTEC_Sidebar {
 	 */
 	public function render_sections( $event_id ) {
 		$event_id = absint( $event_id );
+
+		// Nothing hidden in the content until this render says otherwise.
+		unset( $this->displayed_blocks[ $event_id ] );
 
 		if ( ! $event_id || ! $this->is_enabled( $event_id ) ) {
 			return '';
@@ -253,9 +301,15 @@ class EPTEC_Sidebar {
 
 			$displayed = array_merge( $displayed, $shown );
 
+			$classes = 'eptec-sidebar__section eptec-sidebar__section--' . sanitize_html_class( (string) $id );
+
+			if ( isset( $section['devices'] ) ) {
+				$classes = trim( $classes . ' ' . EPTEC_Settings::visibility_classes( (array) $section['devices'] ) );
+			}
+
 			$html .= sprintf(
 				'<section class="%1$s" aria-label="%2$s">%3$s</section>',
-				esc_attr( 'eptec-sidebar__section eptec-sidebar__section--' . sanitize_html_class( (string) $id ) ),
+				esc_attr( $classes ),
 				esc_attr( isset( $section['label'] ) ? (string) $section['label'] : (string) $id ),
 				$content
 			);
@@ -263,6 +317,200 @@ class EPTEC_Sidebar {
 
 		$this->rendering                     = false;
 		$this->displayed_blocks[ $event_id ] = $displayed;
+
+		return $html;
+	}
+
+	/**
+	 * Orders the sections and sets their devices from the settings.
+	 *
+	 * Sections hidden on every screen are removed, so their blocks stay in
+	 * the event content.
+	 *
+	 * @param array<string, array<string, mixed>> $sections Sections keyed by ID.
+	 * @return array<string, array<string, mixed>>
+	 */
+	private function apply_settings( array $sections ) {
+		$settings = EPTEC_Settings::get();
+		$ordered  = array();
+
+		foreach ( $settings['sidebar']['order'] as $id ) {
+			if ( isset( $sections[ $id ] ) ) {
+				$ordered[ $id ] = $sections[ $id ];
+			}
+		}
+
+		$ordered += $sections;
+
+		foreach ( $ordered as $id => $section ) {
+			if ( ! isset( $settings['sidebar']['sections'][ $id ] ) ) {
+				continue;
+			}
+
+			$devices = $settings['sidebar']['sections'][ $id ];
+
+			if ( ! $devices ) {
+				unset( $ordered[ $id ] );
+				continue;
+			}
+
+			$ordered[ $id ]['devices'] = $devices;
+		}
+
+		return $ordered;
+	}
+
+	/**
+	 * Returns the published synced pattern of the free zone, or 0.
+	 *
+	 * @return int
+	 */
+	public function get_free_pattern_id() {
+		$settings   = EPTEC_Settings::get();
+		$pattern_id = (int) $settings['sidebar']['free_pattern'];
+
+		/**
+		 * Filters the synced pattern shown in the free zone of the sidebar.
+		 *
+		 * @param int $pattern_id Pattern (wp_block post) ID, 0 for none.
+		 */
+		$pattern_id = absint( apply_filters( 'eptec_sidebar_free_pattern', $pattern_id ) );
+
+		if ( ! $pattern_id || 'wp_block' !== get_post_type( $pattern_id ) || 'publish' !== get_post_status( $pattern_id ) ) {
+			return 0;
+		}
+
+		return $pattern_id;
+	}
+
+	/**
+	 * Loads the styles and scripts of the free zone blocks in the page head.
+	 *
+	 * Block plugins often load their assets only for blocks found in the
+	 * post content, which the pattern is not part of. Registered block
+	 * assets are enqueued here, and Spectra builds its CSS for the pattern.
+	 */
+	public function enqueue_free_zone_assets() {
+		if ( ! is_singular( 'tribe_events' ) ) {
+			return;
+		}
+
+		$event_id   = (int) get_queried_object_id();
+		$pattern_id = $this->get_free_pattern_id();
+
+		if ( ! $pattern_id || ! $event_id || ! $this->is_enabled( $event_id ) || ! EPTEC_Settings::section_devices( 'free' ) ) {
+			return;
+		}
+
+		$this->enqueue_block_assets( parse_blocks( (string) get_post_field( 'post_content', $pattern_id ) ), array( $pattern_id => true ) );
+
+		// Spectra generates its CSS per post, from the blocks of its content.
+		if ( class_exists( 'UAGB_Post_Assets' ) ) {
+			$assets = new UAGB_Post_Assets( $pattern_id );
+			$assets->enqueue_scripts();
+		}
+
+		/**
+		 * Fires when the free zone assets are loaded, for block plugins that
+		 * need the pattern ID to load theirs.
+		 *
+		 * @param int $pattern_id Pattern (wp_block post) ID.
+		 * @param int $event_id   Event ID.
+		 */
+		do_action( 'eptec_enqueue_free_zone_assets', $pattern_id, $event_id );
+	}
+
+	/**
+	 * Enqueues the registered assets of blocks, nested patterns included.
+	 *
+	 * @param array<int, array<string, mixed>> $blocks Parsed blocks.
+	 * @param array<int, true>                 $seen   Patterns already visited.
+	 */
+	private function enqueue_block_assets( array $blocks, array $seen ) {
+		$registry = WP_Block_Type_Registry::get_instance();
+
+		foreach ( $blocks as $block ) {
+			$name = isset( $block['blockName'] ) ? (string) $block['blockName'] : '';
+
+			if ( $name && $registry->is_registered( $name ) ) {
+				$type = $registry->get_registered( $name );
+
+				foreach ( array( 'style_handles', 'view_style_handles' ) as $property ) {
+					foreach ( isset( $type->$property ) ? (array) $type->$property : array() as $handle ) {
+						wp_enqueue_style( $handle );
+					}
+				}
+
+				foreach ( array( 'script_handles', 'view_script_handles' ) as $property ) {
+					foreach ( isset( $type->$property ) ? (array) $type->$property : array() as $handle ) {
+						wp_enqueue_script( $handle );
+					}
+				}
+			}
+
+			if ( 'core/block' === $name && ! empty( $block['attrs']['ref'] ) ) {
+				$ref = absint( $block['attrs']['ref'] );
+
+				if ( $ref && empty( $seen[ $ref ] ) ) {
+					$seen[ $ref ] = true;
+					$this->enqueue_block_assets( parse_blocks( (string) get_post_field( 'post_content', $ref ) ), $seen );
+				}
+			}
+
+			if ( ! empty( $block['innerBlocks'] ) ) {
+				$this->enqueue_block_assets( (array) $block['innerBlocks'], $seen );
+			}
+		}
+	}
+
+	/**
+	 * Renders the synced pattern chosen as free zone.
+	 *
+	 * @param int $event_id Event ID.
+	 * @return string
+	 */
+	public function render_free_zone( $event_id ) {
+		unset( $event_id );
+
+		$pattern_id = $this->get_free_pattern_id();
+
+		if ( ! $pattern_id ) {
+			return '';
+		}
+
+		return render_block(
+			array(
+				'blockName'    => 'core/block',
+				'attrs'        => array( 'ref' => $pattern_id ),
+				'innerBlocks'  => array(),
+				'innerHTML'    => '',
+				'innerContent' => array(),
+			)
+		);
+	}
+
+	/**
+	 * Renders the status badge and reason, used when the hero is off.
+	 *
+	 * @param int $event_id Event ID.
+	 * @return string
+	 */
+	public function render_status( $event_id ) {
+		$status = EPTEC_Event_Hero::instance()->get_status( $event_id );
+
+		if ( '' === $status['status'] || '' === $status['label'] ) {
+			return '';
+		}
+
+		$html = sprintf(
+			'<p class="eptec-sidebar__status"><span class="%1$s">%2$s</span></p>',
+			esc_attr( 'eptec-badge eptec-badge--status eptec-badge--' . sanitize_html_class( $status['status'] ) ),
+			esc_html( $status['label'] )
+		);
+
+		if ( '' !== $status['reason'] ) {
+			$html .= sprintf( '<p class="eptec-sidebar__status-reason">%s</p>', esc_html( $status['reason'] ) );
+		}
 
 		return $html;
 	}

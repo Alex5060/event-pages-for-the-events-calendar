@@ -86,19 +86,8 @@
 	margin: 0;
 }
 
-/* Small screens: one column, sidebar before (default) or after the content. */
-@media (max-width: 781px) {
-	.eptec-layout {
-		grid-template-columns: minmax(0, 1fr);
-	}
-
-	.eptec-layout > .eptec-sidebar,
-	.eptec-layout > .eptec-layout__main {
-		grid-row: auto;
-		grid-column: 1;
-	}
-
-	.eptec-layout--mobile-after > .eptec-sidebar {
-		order: 2;
-	}
-}
+/*
+ * Tablets and phones: one column, sidebar before (default) or after the
+ * content. The media query is added inline with the breakpoints of the
+ * settings, see EPTEC_Sidebar::stacked_css().
+ */

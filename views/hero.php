@@ -27,7 +27,7 @@ defined( 'ABSPATH' ) || exit;
 				<h1 class="wp-block-heading"><?php echo esc_html( $event_hero['title'] ); ?></h1>
 
 				<?php if ( ! empty( $event_hero['terms'] ) ) : ?>
-					<div class="eptec-event-hero__terms">
+					<div class="<?php echo esc_attr( 'eptec-event-hero__terms' . eptec_hero_visibility_class( $event_hero, 'terms' ) ); ?>">
 						<?php foreach ( (array) $event_hero['terms'] as $eptec_group ) : ?>
 							<ul
 								class="<?php echo esc_attr( 'eptec-event-hero__term-list eptec-event-hero__term-list--' . sanitize_html_class( $eptec_group['taxonomy'] ) ); ?>"
@@ -69,19 +69,19 @@ defined( 'ABSPATH' ) || exit;
 
 				<div class="eptec-event-hero__lines">
 					<?php if ( $event_hero['date_line'] ) : ?>
-						<div class="eptec-event-hero__date">
+						<div class="<?php echo esc_attr( 'eptec-event-hero__date' . eptec_hero_visibility_class( $event_hero, 'date' ) ); ?>">
 							<?php echo esc_html( $event_hero['date_line'] ); ?>
 						</div>
 					<?php endif; ?>
 
 					<?php if ( $event_hero['venue_name'] ) : ?>
-						<div class="eptec-event-hero__venue">
+						<div class="<?php echo esc_attr( 'eptec-event-hero__venue' . eptec_hero_visibility_class( $event_hero, 'venue' ) ); ?>">
 							<?php echo esc_html( $event_hero['venue_name'] ); ?>
 						</div>
 					<?php endif; ?>
 
 					<?php if ( $event_hero['address'] ) : ?>
-						<div class="eptec-event-hero__address">
+						<div class="<?php echo esc_attr( 'eptec-event-hero__address' . eptec_hero_visibility_class( $event_hero, 'venue' ) ); ?>">
 							<?php echo esc_html( $event_hero['address'] ); ?>
 						</div>
 					<?php endif; ?>
@@ -94,7 +94,7 @@ defined( 'ABSPATH' ) || exit;
 				<?php endif; ?>
 
 				<?php if ( ! empty( $event_hero['calendar_links'] ) ) : ?>
-					<p class="eptec-event-hero__calendar">
+					<p class="<?php echo esc_attr( 'eptec-event-hero__calendar' . eptec_hero_visibility_class( $event_hero, 'calendar' ) ); ?>">
 						<span class="eptec-event-hero__calendar-label"><?php esc_html_e( 'Add to calendar:', 'event-pages-for-the-events-calendar' ); ?></span>
 						<?php foreach ( (array) $event_hero['calendar_links'] as $eptec_link ) : ?>
 							<a class="eptec-event-hero__calendar-link" href="<?php echo esc_url( $eptec_link['url'] ); ?>" rel="nofollow">
@@ -106,7 +106,7 @@ defined( 'ABSPATH' ) || exit;
 			</div>
 
 			<?php if ( $event_hero['cost'] ) : ?>
-				<div class="eptec-event-hero__price">
+				<div class="<?php echo esc_attr( 'eptec-event-hero__price' . eptec_hero_visibility_class( $event_hero, 'cost' ) ); ?>">
 					<span class="eptec-badge eptec-badge--price">
 						<?php echo esc_html( $event_hero['cost'] ); ?>
 					</span>

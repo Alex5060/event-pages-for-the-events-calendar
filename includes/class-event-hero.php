@@ -54,14 +54,39 @@ class EPTEC_Event_Hero {
 	 * Enqueues the stylesheet on single events only.
 	 */
 	public function enqueue_assets() {
-		if ( is_singular( 'tribe_events' ) ) {
-			wp_enqueue_style(
-				self::STYLE_HANDLE,
-				EPTEC_URL . 'assets/css/hero.css',
-				array(),
-				EPTEC_VERSION
-			);
+		if ( ! is_singular( 'tribe_events' ) ) {
+			return;
 		}
+
+		// Also holds the badge styles, used by the sidebar when the hero is off.
+		wp_enqueue_style(
+			self::STYLE_HANDLE,
+			EPTEC_URL . 'assets/css/hero.css',
+			array(),
+			EPTEC_VERSION
+		);
+
+		wp_register_style( 'eptec-visibility', false, array(), EPTEC_VERSION );
+		wp_enqueue_style( 'eptec-visibility' );
+		wp_add_inline_style( 'eptec-visibility', EPTEC_Settings::visibility_css() );
+	}
+
+	/**
+	 * Tells whether the hero is shown for an event.
+	 *
+	 * @param int $event_id Event ID.
+	 * @return bool
+	 */
+	public function is_enabled( $event_id ) {
+		$settings = EPTEC_Settings::get();
+
+		/**
+		 * Filters whether the hero is shown.
+		 *
+		 * @param bool $enabled  Default from the settings, true.
+		 * @param int  $event_id Event ID.
+		 */
+		return (bool) apply_filters( 'eptec_hero_enabled', ! empty( $settings['hero']['enabled'] ), (int) $event_id );
 	}
 
 	/**
@@ -78,6 +103,12 @@ class EPTEC_Event_Hero {
 		$template_name = implode( '/', (array) $name );
 
 		if ( 'single-event-blocks' !== $template_name ) {
+			return $file;
+		}
+
+		$event_id = (int) get_queried_object_id();
+
+		if ( $event_id && ! $this->is_enabled( $event_id ) && ! EPTEC_Sidebar::instance()->is_enabled( $event_id ) ) {
 			return $file;
 		}
 
@@ -113,13 +144,17 @@ class EPTEC_Event_Hero {
 			return $block_content;
 		}
 
+		// A date hidden on some screens in the hero stays in the content.
+		$hide = ! array_diff( EPTEC_Settings::devices(), EPTEC_Settings::hero_devices( 'date' ) );
+
 		/**
 		 * Filters whether the "Event Date Time" block is hidden below the hero.
 		 *
-		 * @param bool $hide     Default true.
+		 * @param bool $hide     Default true, false when the settings hide the
+		 *                       hero date on some screens.
 		 * @param int  $event_id Event ID.
 		 */
-		return apply_filters( 'eptec_hide_datetime_block', true, $event_id ) ? '' : $block_content;
+		return apply_filters( 'eptec_hide_datetime_block', $hide, $event_id ) ? '' : $block_content;
 	}
 
 	/**
@@ -169,6 +204,35 @@ class EPTEC_Event_Hero {
 			$data['calendar_links'] = $this->get_calendar_links( $event_id );
 		}
 
+		// Elements hidden on every screen are not rendered at all.
+		$data['visibility'] = array();
+
+		foreach ( array_keys( EPTEC_Settings::hero_elements() ) as $element ) {
+			$devices = EPTEC_Settings::hero_devices( $element );
+
+			$data['visibility'][ $element ] = EPTEC_Settings::visibility_classes( $devices );
+
+			if ( $devices || 'calendar' === $element ) {
+				continue;
+			}
+
+			switch ( $element ) {
+				case 'terms':
+					$data['terms'] = array();
+					break;
+				case 'date':
+					$data['date_line'] = '';
+					break;
+				case 'venue':
+					$data['venue_name'] = '';
+					$data['address']    = '';
+					break;
+				case 'cost':
+					$data['cost'] = '';
+					break;
+			}
+		}
+
 		/**
 		 * Filters the hero data.
 		 *
@@ -185,6 +249,9 @@ class EPTEC_Event_Hero {
 		 *     @type string $cost       Cost label.
 		 *     @type array  $terms      Term groups, see get_term_groups().
 		 *     @type array  $calendar_links "Add to calendar" links (label, url).
+		 *     @type array  $visibility CSS classes hiding each element on some
+		 *                              screens, keyed by `terms`, `date`,
+		 *                              `venue`, `cost`, `calendar`.
 		 * }
 		 * @param int                  $event_id Event ID.
 		 */
@@ -217,8 +284,13 @@ class EPTEC_Event_Hero {
 				'cost'           => '',
 				'terms'          => array(),
 				'calendar_links' => array(),
+				'visibility'     => array(),
 			)
 		);
+
+		if ( ! $this->is_enabled( (int) $event_hero['event_id'] ) ) {
+			return;
+		}
 
 		$this->rendered[ (int) $event_hero['event_id'] ] = true;
 
@@ -244,7 +316,7 @@ class EPTEC_Event_Hero {
 	 * @param int $event_id Event ID.
 	 * @return array{status:string,label:string,reason:string}
 	 */
-	private function get_status( $event_id ) {
+	public function get_status( $event_id ) {
 		$event  = function_exists( 'tribe_get_event' ) ? tribe_get_event( $event_id ) : null;
 		$status = '';
 		$reason = '';
@@ -331,19 +403,21 @@ class EPTEC_Event_Hero {
 	}
 
 	/**
-	 * Returns the "Add to calendar" links, disabled by default.
+	 * Returns the "Add to calendar" links, off by default.
 	 *
 	 * @param int $event_id Event ID.
 	 * @return array<int, array{label:string,url:string}>
 	 */
 	private function get_calendar_links( $event_id ) {
+		$show = (bool) EPTEC_Settings::hero_devices( 'calendar' );
+
 		/**
 		 * Filters whether the hero shows "Add to calendar" links.
 		 *
-		 * @param bool $show     Default false.
+		 * @param bool $show     Default from the settings, false.
 		 * @param int  $event_id Event ID.
 		 */
-		if ( ! apply_filters( 'eptec_hero_show_calendar_links', false, $event_id ) ) {
+		if ( ! apply_filters( 'eptec_hero_show_calendar_links', $show, $event_id ) ) {
 			return array();
 		}
 

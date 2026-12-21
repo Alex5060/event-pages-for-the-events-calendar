@@ -22,10 +22,11 @@ Réglable par filtres (`eptec_sidebar_*`) en attendant la page de réglages.
   Calendar se branche sur `tribe_get_embedded_map()`, utilisé par le bloc Lieu,
   et devrait donc fonctionner dans la colonne (à vérifier sur CLAIR).
 
-## Réglages globaux
+## Réglages globaux (fait en 1.2.0)
 
-Page « Fiche événement » dans les réglages de TEC, une seule option versionnée,
-valeurs assainies à l'enregistrement.
+Page « Fiche événement » dans le menu Événements (pas dans les onglets de
+réglages de TEC, trop liés à sa version), une seule option versionnée, valeurs
+assainies à l'enregistrement.
 
 - Activer ou non le hero et la colonne. Les deux désactivés : le template de
   TEC n'est plus remplacé.
