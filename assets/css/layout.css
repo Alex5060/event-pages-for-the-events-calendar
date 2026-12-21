@@ -1,0 +1,104 @@
+/*
+ * Event page layout: content and event details sidebar.
+ *
+ * Customize from the theme with these properties, e.g.
+ * .eptec-layout { --eptec-sidebar-width: 360px; }
+ */
+.eptec-layout {
+	--eptec-sidebar-width: 340px;
+	--eptec-layout-gap: clamp(24px, 4vw, 48px);
+	--eptec-section-bg: #fff;
+	--eptec-section-border: rgba(0, 0, 0, .08);
+	--eptec-section-radius: 16px;
+	--eptec-section-padding: 1.25rem;
+
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(260px, var(--eptec-sidebar-width));
+	gap: var(--eptec-layout-gap);
+	align-items: start;
+}
+
+/* The sidebar comes first in the HTML; on wide screens it is placed on its side. */
+.eptec-layout > .eptec-sidebar {
+	grid-row: 1;
+	grid-column: 2;
+}
+
+.eptec-layout > .eptec-layout__main {
+	grid-row: 1;
+	grid-column: 1;
+	min-width: 0;
+}
+
+.eptec-layout--sidebar-left {
+	grid-template-columns: minmax(260px, var(--eptec-sidebar-width)) minmax(0, 1fr);
+}
+
+.eptec-layout--sidebar-left > .eptec-sidebar {
+	grid-column: 1;
+}
+
+.eptec-layout--sidebar-left > .eptec-layout__main {
+	grid-column: 2;
+}
+
+.eptec-sidebar {
+	display: flex;
+	flex-direction: column;
+	gap: 1rem;
+	min-width: 0;
+}
+
+.eptec-sidebar__section {
+	display: flex;
+	flex-direction: column;
+	gap: .75rem;
+	padding: var(--eptec-section-padding);
+	border: 1px solid var(--eptec-section-border);
+	border-radius: var(--eptec-section-radius);
+	background: var(--eptec-section-bg);
+	overflow-wrap: anywhere;
+}
+
+/* The section draws the card: the block inside keeps only its content. */
+.eptec-sidebar .eptec-sidebar__section > .tribe-block,
+.eptec-sidebar .eptec-sidebar__section > .tribe-events-schedule {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: none;
+	box-shadow: none;
+}
+
+.eptec-sidebar__section > :first-child,
+.eptec-sidebar__section > .tribe-block > :first-child {
+	margin-top: 0;
+}
+
+.eptec-sidebar__section > :last-child,
+.eptec-sidebar__section > .tribe-block > :last-child {
+	margin-bottom: 0;
+}
+
+/* TEC spaces these out for the content column; in a card the gap is enough. */
+.eptec-sidebar .tribe-events-schedule__datetime,
+.eptec-sidebar .tribe-events-c-subscribe-dropdown {
+	margin: 0;
+}
+
+/* Small screens: one column, sidebar before (default) or after the content. */
+@media (max-width: 781px) {
+	.eptec-layout {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.eptec-layout > .eptec-sidebar,
+	.eptec-layout > .eptec-layout__main {
+		grid-row: auto;
+		grid-column: 1;
+	}
+
+	.eptec-layout--mobile-after > .eptec-sidebar {
+		order: 2;
+	}
+}

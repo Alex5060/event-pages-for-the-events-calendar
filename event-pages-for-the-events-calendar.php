@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       Event Pages for The Events Calendar
  * Plugin URI:        https://github.com/Alex5060/event-pages-for-the-events-calendar
- * Description:       A cleaner single event page for The Events Calendar: a hero header with status, taxonomies, date, venue and cost.
- * Version:           1.0.0
+ * Description:       A cleaner single event page for The Events Calendar: a hero header and an event details sidebar.
+ * Version:           1.1.0
  * Requires at least: 6.5
  * Requires PHP:      7.4
  * Requires Plugins:  the-events-calendar
@@ -19,7 +19,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'EPTEC_VERSION', '1.0.0' );
+define( 'EPTEC_VERSION', '1.1.0' );
 define( 'EPTEC_MIN_TEC_VERSION', '6.0' );
 define( 'EPTEC_FILE', __FILE__ );
 define( 'EPTEC_PATH', plugin_dir_path( __FILE__ ) );
@@ -50,8 +50,10 @@ function eptec_boot() {
 
 	require_once EPTEC_PATH . 'includes/functions.php';
 	require_once EPTEC_PATH . 'includes/class-event-hero.php';
+	require_once EPTEC_PATH . 'includes/class-sidebar.php';
 
 	EPTEC_Event_Hero::instance();
+	EPTEC_Sidebar::instance();
 }
 add_action( 'plugins_loaded', 'eptec_boot', 20 );
 

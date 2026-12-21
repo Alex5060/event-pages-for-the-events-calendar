@@ -108,6 +108,11 @@ class EPTEC_Event_Hero {
 			return $block_content;
 		}
 
+		// The sidebar shows the block on purpose.
+		if ( class_exists( 'EPTEC_Sidebar' ) && EPTEC_Sidebar::instance()->is_rendering() ) {
+			return $block_content;
+		}
+
 		/**
 		 * Filters whether the "Event Date Time" block is hidden below the hero.
 		 *
