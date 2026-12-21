@@ -80,6 +80,12 @@
 	margin-bottom: 0;
 }
 
+/* TEC spaces these out for the content column; in a card the gap is enough. */
+.eptec-sidebar .tribe-events-schedule__datetime,
+.eptec-sidebar .tribe-events-c-subscribe-dropdown {
+	margin: 0;
+}
+
 /* Small screens: one column, sidebar before (default) or after the content. */
 @media (max-width: 781px) {
 	.eptec-layout {
