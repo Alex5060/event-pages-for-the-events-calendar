@@ -1,0 +1,72 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Event Pages for The Events Calendar 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/event-pages-for-the-events-calendar\n"
+"POT-Creation-Date: 2026-12-21 19:11+0000\n"
+"PO-Revision-Date: 2026-12-21 19:11+0000\n"
+"Language: fr_FR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"X-Domain: event-pages-for-the-events-calendar\n"
+
+#. Plugin Name of the plugin
+#: event-pages-for-the-events-calendar.php
+msgid "Event Pages for The Events Calendar"
+msgstr "Event Pages for The Events Calendar"
+
+#. Description of the plugin
+#: event-pages-for-the-events-calendar.php
+msgid "A cleaner single event page for The Events Calendar: a hero header with status, taxonomies, date, venue and cost."
+msgstr "Une fiche événement plus claire pour The Events Calendar : un en-tête (hero) avec statut, taxonomies, date, lieu et prix."
+
+#: event-pages-for-the-events-calendar.php:87
+#, php-format
+msgid "Event Pages for The Events Calendar is installed, but stays inactive until The Events Calendar %s or later is installed and activated."
+msgstr "Event Pages for The Events Calendar est installé, mais reste inactif tant que The Events Calendar %s ou une version ultérieure n’est pas installé et activé."
+
+#: includes/class-event-hero.php:158
+#, php-format
+msgid "Originally scheduled for %s"
+msgstr "Initialement prévu le %s"
+
+#: includes/class-event-hero.php:291
+msgid "Canceled"
+msgstr "Annulé"
+
+#: includes/class-event-hero.php:293
+msgid "Postponed"
+msgstr "Reporté"
+
+#: includes/class-event-hero.php:295
+msgid "Happening now"
+msgstr "En cours"
+
+#: includes/class-event-hero.php:297
+msgid "Ended"
+msgstr "Terminé"
+
+#: includes/class-event-hero.php:349
+msgid "Google Calendar"
+msgstr "Google Agenda"
+
+#: includes/class-event-hero.php:356
+msgid "iCalendar"
+msgstr "iCalendar"
+
+#: includes/class-event-hero.php:475
+msgid "Free"
+msgstr "Gratuit"
+
+#: views/hero.php:98
+msgid "Add to calendar:"
+msgstr "Ajouter au calendrier :"
+
+#: views/hero.php:57
+#, php-format
+msgid "+%d more"
+msgid_plural "+%d more"
+msgstr[0] "+%d autre"
+msgstr[1] "+%d autres"
