@@ -60,6 +60,7 @@ Filters for developers, applied after the settings:
 * `eptec_sidebar_position`: `right` or `left`. Default from the settings.
 * `eptec_sidebar_mobile_position`: `before` or `after` the content on tablets and phones. Default from the settings.
 * `eptec_sidebar_free_pattern`: ID of the synced pattern shown in the free zone.
+* `eptec_enqueue_free_zone_assets` (action): load the assets of a block plugin for the free zone pattern. Registered block assets and Spectra are handled already.
 * `eptec_breakpoints`: largest width of `mobile` and `tablet` screens, in pixels. Default 600 and 1024, or Astra's breakpoints.
 * `eptec_view_path`: path of a view.
 
@@ -96,6 +97,7 @@ The hero is used for events built with the block editor. Check that your theme d
 * New: settings page in Events > Event page: hero and sidebar on or off, sidebar side and position on tablets and phones, per-device visibility of hero elements and sidebar sections, section order, free zone with a synced pattern.
 * The status opens the sidebar when the hero is off; a warning shows when the date or the venue would be shown nowhere on a device.
 * The sidebar goes above or below the content up to the tablet width (Astra's when active), instead of 781 px.
+* The free zone loads the styles of its blocks in the page head, Spectra included, even when the event content does not use them.
 * Fixed: blocks hidden from the content by an earlier render on the same request.
 * The settings are deleted with the plugin.
 

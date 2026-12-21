@@ -64,6 +64,7 @@ class EPTEC_Sidebar {
 	 */
 	private function __construct() {
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_assets' ) );
+		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_free_zone_assets' ), 1 );
 		add_filter( 'render_block', array( $this, 'filter_content_block' ), 10, 2 );
 	}
 
@@ -360,14 +361,11 @@ class EPTEC_Sidebar {
 	}
 
 	/**
-	 * Renders the synced pattern chosen as free zone.
+	 * Returns the published synced pattern of the free zone, or 0.
 	 *
-	 * @param int $event_id Event ID.
-	 * @return string
+	 * @return int
 	 */
-	public function render_free_zone( $event_id ) {
-		unset( $event_id );
-
+	public function get_free_pattern_id() {
 		$settings   = EPTEC_Settings::get();
 		$pattern_id = (int) $settings['sidebar']['free_pattern'];
 
@@ -379,6 +377,104 @@ class EPTEC_Sidebar {
 		$pattern_id = absint( apply_filters( 'eptec_sidebar_free_pattern', $pattern_id ) );
 
 		if ( ! $pattern_id || 'wp_block' !== get_post_type( $pattern_id ) || 'publish' !== get_post_status( $pattern_id ) ) {
+			return 0;
+		}
+
+		return $pattern_id;
+	}
+
+	/**
+	 * Loads the styles and scripts of the free zone blocks in the page head.
+	 *
+	 * Block plugins often load their assets only for blocks found in the
+	 * post content, which the pattern is not part of. Registered block
+	 * assets are enqueued here, and Spectra builds its CSS for the pattern.
+	 */
+	public function enqueue_free_zone_assets() {
+		if ( ! is_singular( 'tribe_events' ) ) {
+			return;
+		}
+
+		$event_id   = (int) get_queried_object_id();
+		$pattern_id = $this->get_free_pattern_id();
+
+		if ( ! $pattern_id || ! $event_id || ! $this->is_enabled( $event_id ) || ! EPTEC_Settings::section_devices( 'free' ) ) {
+			return;
+		}
+
+		$this->enqueue_block_assets( parse_blocks( (string) get_post_field( 'post_content', $pattern_id ) ), array( $pattern_id => true ) );
+
+		// Spectra generates its CSS per post, from the blocks of its content.
+		if ( class_exists( 'UAGB_Post_Assets' ) ) {
+			$assets = new UAGB_Post_Assets( $pattern_id );
+			$assets->enqueue_scripts();
+		}
+
+		/**
+		 * Fires when the free zone assets are loaded, for block plugins that
+		 * need the pattern ID to load theirs.
+		 *
+		 * @param int $pattern_id Pattern (wp_block post) ID.
+		 * @param int $event_id   Event ID.
+		 */
+		do_action( 'eptec_enqueue_free_zone_assets', $pattern_id, $event_id );
+	}
+
+	/**
+	 * Enqueues the registered assets of blocks, nested patterns included.
+	 *
+	 * @param array<int, array<string, mixed>> $blocks Parsed blocks.
+	 * @param array<int, true>                 $seen   Patterns already visited.
+	 */
+	private function enqueue_block_assets( array $blocks, array $seen ) {
+		$registry = WP_Block_Type_Registry::get_instance();
+
+		foreach ( $blocks as $block ) {
+			$name = isset( $block['blockName'] ) ? (string) $block['blockName'] : '';
+
+			if ( $name && $registry->is_registered( $name ) ) {
+				$type = $registry->get_registered( $name );
+
+				foreach ( array( 'style_handles', 'view_style_handles' ) as $property ) {
+					foreach ( isset( $type->$property ) ? (array) $type->$property : array() as $handle ) {
+						wp_enqueue_style( $handle );
+					}
+				}
+
+				foreach ( array( 'script_handles', 'view_script_handles' ) as $property ) {
+					foreach ( isset( $type->$property ) ? (array) $type->$property : array() as $handle ) {
+						wp_enqueue_script( $handle );
+					}
+				}
+			}
+
+			if ( 'core/block' === $name && ! empty( $block['attrs']['ref'] ) ) {
+				$ref = absint( $block['attrs']['ref'] );
+
+				if ( $ref && empty( $seen[ $ref ] ) ) {
+					$seen[ $ref ] = true;
+					$this->enqueue_block_assets( parse_blocks( (string) get_post_field( 'post_content', $ref ) ), $seen );
+				}
+			}
+
+			if ( ! empty( $block['innerBlocks'] ) ) {
+				$this->enqueue_block_assets( (array) $block['innerBlocks'], $seen );
+			}
+		}
+	}
+
+	/**
+	 * Renders the synced pattern chosen as free zone.
+	 *
+	 * @param int $event_id Event ID.
+	 * @return string
+	 */
+	public function render_free_zone( $event_id ) {
+		unset( $event_id );
+
+		$pattern_id = $this->get_free_pattern_id();
+
+		if ( ! $pattern_id ) {
 			return '';
 		}
 
