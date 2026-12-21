@@ -1,6 +1,8 @@
 <?php
 /**
- * Template TEC des événements créés avec l'éditeur de blocs.
+ * The Events Calendar template for events built with the block editor.
+ *
+ * Same as the default template, with the hero rendered above the content.
  *
  * @version 4.7
  * @package Alex_TEC_Components
@@ -8,7 +10,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-$event_id    = $this->get( 'post_id' );
+$event_id     = $this->get( 'post_id' );
 $is_recurring = ! empty( $event_id )
 	&& function_exists( 'tribe_is_recurring_event' )
 	&& tribe_is_recurring_event( $event_id );
