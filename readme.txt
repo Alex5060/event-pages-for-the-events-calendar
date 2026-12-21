@@ -4,7 +4,7 @@ Tags: events, the events calendar, event page, event header, hero
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -91,6 +91,10 @@ No. The plugin only changes single event pages of The Events Calendar.
 The hero is used for events built with the block editor. Check that your theme does not provide its own `tribe/events/single-event-blocks.php` template; if it does, call `eptec_render_event_hero()` from it.
 
 == Changelog ==
+
+= 1.2.1 =
+
+* Sidebar: the venue address and map are stacked, the map full width, instead of side by side in the card. Works with the Google map and with MapSwap's OpenStreetMap map.
 
 = 1.2.0 =
 
