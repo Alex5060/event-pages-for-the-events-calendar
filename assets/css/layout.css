@@ -103,7 +103,8 @@
 }
 
 .eptec-sidebar .tribe-block__venue__map iframe,
-.eptec-sidebar .tribe-block__venue__map .leaflet-map {
+.eptec-sidebar .tribe-block__venue__map .leaflet-map,
+.eptec-sidebar .tribe-block__venue__map .mapswap-click-to-load {
 	width: 100% !important;
 	max-width: 100%;
 }
