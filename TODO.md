@@ -1,89 +1,57 @@
-# TODO — Alex TEC Components
+# TODO — Event Pages for The Events Calendar
 
-Ce fichier conserve les évolutions envisagées pour les composants TEC. Elles
-doivent rester indépendantes du thème actif et préserver les comportements de
-la version 3.0.0 par défaut.
+Feuille de route de l'extension. Les choix ci-dessous ont été validés ; la
+maquette de référence est sur le canevas « Fiche événement CLAIR – maquette
+colonne latérale ».
 
-## Décisions en attente
+## V1 — Colonne d'informations avec les blocs de TEC
 
-- Une seule extension ou deux (Upcoming Events / Event Hero) pour
-  WordPress.org. Le nom définitif, le slug, le text domain et le préfixe
-  (`alex_tec_*`, `alex-tec-*`) seront renommés en une fois après ce choix.
+- Après le hero, mise en page en deux colonnes : contenu en blocs + colonne
+  d'informations pratiques (`<aside>`), placée juste après le hero dans le HTML.
+- La colonne affiche les blocs existants de TEC, rendus côté serveur avec des
+  attributs choisis : date et heure, lieu (carte Google désactivée), prix,
+  site web, organisateur, liens « Ajouter au calendrier ».
+- Les mêmes blocs TEC présents dans le contenu sont masqués quand leur section
+  est affichée dans la colonne.
+- Registre de sections : identifiant stable, libellé, rendu (bloc TEC +
+  attributs, ou rendu maison), masquage automatique sans données, filtres pour
+  ajouter, retirer et réordonner des sections.
+- Carte OpenStreetMap : pas de code maison en V1. MapSwap for The Events
+  Calendar se branche sur `tribe_get_embedded_map()`, utilisé par le bloc Lieu,
+  et devrait donc fonctionner dans la colonne (à vérifier sur CLAIR).
 
-## Enrichir le hero avec des badges — fait en 3.0.0
+## Réglages globaux
 
-Taxonomies configurables (`alex_tec_event_hero_taxonomies`, catégories TEC par
-défaut), liens vers les archives (`alex_tec_event_hero_link_terms`), limite par
-taxonomie avec badge « +N » (`alex_tec_event_hero_max_terms`), listes
-accessibles avec `aria-label`, vue surchargeable par le thème. Reste à exposer
-ces choix dans la page de réglages ci-dessous.
+Page « Fiche événement » dans les réglages de TEC, une seule option versionnée,
+valeurs assainies à l'enregistrement.
 
-## Autres idées pour le hero
+- Activer ou non le hero et la colonne. Les deux désactivés : le template de
+  TEC n'est plus remplacé.
+- Colonne à gauche ou à droite ; sur mobile, avant ou après le contenu (avant
+  par défaut).
+- Éléments du hero et sections de la colonne : visibilité par appareil
+  (ordinateur, tablette, mobile ; cases à cocher), ordre des sections par
+  glisser-déposer et boutons monter/descendre.
+- Points de rupture repris du thème, modifiables par filtre.
+- Garde-fous : Annulé/Reporté toujours visible quelque part ; avertissement si
+  la date ou le lieu n'est visible nulle part sur un appareil.
+- Zone libre en bas de colonne : une composition synchronisée choisie dans les
+  réglages.
 
-- Organisateur, mention « récurrent », statut passé ou annulé.
-- Lien « Ajouter au calendrier ».
-- Image mise en avant en fond (option).
+## Réglages par événement
 
-## Configurer globalement le hero
+Panneau dans l'éditeur de l'événement : pour chaque section, « Comme le réglage
+général / Afficher / Masquer ». Seules les exceptions sont enregistrées. Pas de
+visibilité par appareil ni d'ordre par événement.
 
-Créer une page de réglages limitée au module `single-event-hero`, par exemple
-sous **Réglages → Alex TEC Components** ou dans les réglages de TEC.
+## Plus tard (V2)
 
-Options envisagées :
+- Carte date stylisée (jour en grand).
+- Carte OpenStreetMap maison chargée au clic (RGPD), coordonnées géocodées à
+  l'enregistrement du lieu et corrigeables ; passage de relais à MapSwap s'il
+  est actif.
+- Pages de lieu, d'organisateur et de catégorie.
+- Organisateur, mention « récurrent », image mise en avant en fond (option).
 
-- afficher ou masquer les catégories ;
-- afficher ou masquer les étiquettes ;
-- afficher ou masquer le lieu ;
-- afficher ou masquer l'adresse ;
-- afficher ou masquer le prix ;
-- afficher ou masquer la date et les heures ;
-- choisir l'ordre des groupes d'informations ;
-- éventuellement limiter le nombre de badges affichés.
-
-### Principes de conception
-
-- Fournir des valeurs par défaut compatibles avec le rendu actuel afin qu'une
-  mise à jour ne modifie pas silencieusement les pages existantes.
-- Stocker les réglages dans une seule option versionnée et assainir toutes les
-  valeurs à l'enregistrement.
-- Continuer à exposer le filtre `alex_tec_event_hero_data` pour les adaptations
-  avancées.
-- Garder la collecte des données indépendante de la vue.
-- Ne charger l'interface de réglages et ses assets que dans l'administration.
-
-## Permettre un override par événement
-
-Ajouter un panneau dans l'éditeur d'un événement pour remplacer les réglages
-globaux sur cette seule fiche.
-
-### Modèle envisagé
-
-Pour chaque option, utiliser trois états :
-
-1. hériter du réglage global ;
-2. afficher ;
-3. masquer.
-
-Cette approche évite de recopier tous les réglages globaux dans les métadonnées
-de chaque événement et permet à une modification globale de continuer à
-s'appliquer aux événements qui n'ont pas d'exception.
-
-### Points à vérifier
-
-- Choisir entre une metabox classique et un panneau compatible avec l'éditeur
-  de blocs utilisé par TEC.
-- Enregistrer les valeurs avec nonce, contrôle de capacité et assainissement.
-- Ne stocker que les exceptions explicites.
-- Définir et documenter la priorité :
-  `valeur par événement → valeur globale → valeur par défaut du plugin`.
-- Prévoir la suppression propre des métadonnées lorsqu'une option revient à
-  « hériter ».
-- Vérifier le comportement avec les événements récurrents et leurs occurrences.
-
-## Avant implémentation
-
-- Confirmer les réglages réellement utiles sur plusieurs sites.
-- Produire une petite maquette de l'écran d'administration.
-- Définir les noms stables des options, métadonnées, filtres et classes CSS.
-- Ajouter des tests couvrant la résolution global/événement et les différentes
-  combinaisons d'affichage.
+Écarté : partage sur les réseaux sociaux (d'autres extensions le font, la zone
+libre permet de l'ajouter), blocs Gutenberg pour composer la colonne.

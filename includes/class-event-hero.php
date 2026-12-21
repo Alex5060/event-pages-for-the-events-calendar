@@ -2,7 +2,7 @@
 /**
  * Data, rendering and The Events Calendar integration of the hero.
  *
- * @package Alex_TEC_Components
+ * @package Event_Pages_For_TEC
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -10,9 +10,9 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Handles the hero header of a single event.
  */
-class Alex_TEC_Event_Hero {
+class EPTEC_Event_Hero {
 
-	const STYLE_HANDLE = 'alex-tec-single-event-hero';
+	const STYLE_HANDLE = 'eptec-hero';
 
 	/**
 	 * Shared instance.
@@ -57,9 +57,9 @@ class Alex_TEC_Event_Hero {
 		if ( is_singular( 'tribe_events' ) ) {
 			wp_enqueue_style(
 				self::STYLE_HANDLE,
-				ALEX_TEC_COMPONENTS_URL . 'modules/single-event-hero/assets/single-event-hero.css',
+				EPTEC_URL . 'assets/css/hero.css',
 				array(),
-				ALEX_TEC_COMPONENTS_VERSION
+				EPTEC_VERSION
 			);
 		}
 	}
@@ -88,7 +88,7 @@ class Alex_TEC_Event_Hero {
 			return $file;
 		}
 
-		$override = __DIR__ . '/../tec-templates/single-event-blocks.php';
+		$override = EPTEC_PATH . 'tec-templates/single-event-blocks.php';
 		return is_readable( $override ) ? $override : $file;
 	}
 
@@ -114,7 +114,7 @@ class Alex_TEC_Event_Hero {
 		 * @param bool $hide     Default true.
 		 * @param int  $event_id Event ID.
 		 */
-		return apply_filters( 'alex_tec_event_hero_hide_datetime_block', true, $event_id ) ? '' : $block_content;
+		return apply_filters( 'eptec_hide_datetime_block', true, $event_id ) ? '' : $block_content;
 	}
 
 	/**
@@ -155,7 +155,7 @@ class Alex_TEC_Event_Hero {
 		if ( 'postponed' === $data['status'] && $data['date_line'] ) {
 			$data['date_line'] = sprintf(
 				/* translators: %s: original date and time of the event. */
-				__( 'Originally scheduled for %s', 'alex-tec-components' ),
+				__( 'Originally scheduled for %s', 'event-pages-for-the-events-calendar' ),
 				$data['date_line']
 			);
 		}
@@ -183,7 +183,7 @@ class Alex_TEC_Event_Hero {
 		 * }
 		 * @param int                  $event_id Event ID.
 		 */
-		return (array) apply_filters( 'alex_tec_event_hero_data', $data, $event_id );
+		return (array) apply_filters( 'eptec_hero_data', $data, $event_id );
 	}
 
 	/**
@@ -218,7 +218,7 @@ class Alex_TEC_Event_Hero {
 		$this->rendered[ (int) $event_hero['event_id'] ] = true;
 
 		ob_start();
-		require alex_tec_components_locate_view( 'single-event-hero', 'hero' );
+		require eptec_locate_view( 'hero' );
 		$html = (string) ob_get_clean();
 
 		/**
@@ -227,7 +227,7 @@ class Alex_TEC_Event_Hero {
 		 * @param string               $html       Rendered HTML.
 		 * @param array<string, mixed> $event_hero Hero data.
 		 */
-		echo apply_filters( 'alex_tec_event_hero_html', $html, $event_hero ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The view escapes its output.
+		echo apply_filters( 'eptec_hero_html', $html, $event_hero ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The view escapes its output.
 	}
 
 	/**
@@ -267,7 +267,7 @@ class Alex_TEC_Event_Hero {
 		 * @param string $status   Empty, `ongoing`, `ended`, `canceled` or `postponed`.
 		 * @param int    $event_id Event ID.
 		 */
-		$status = (string) apply_filters( 'alex_tec_event_hero_status', $status, $event_id );
+		$status = (string) apply_filters( 'eptec_hero_status', $status, $event_id );
 
 		return array(
 			'status' => $status,
@@ -288,13 +288,13 @@ class Alex_TEC_Event_Hero {
 	private function get_status_label( $status ) {
 		switch ( $status ) {
 			case 'canceled':
-				return $this->get_tec_status_label( 'get_canceled_label', __( 'Canceled', 'alex-tec-components' ) );
+				return $this->get_tec_status_label( 'get_canceled_label', __( 'Canceled', 'event-pages-for-the-events-calendar' ) );
 			case 'postponed':
-				return $this->get_tec_status_label( 'get_postponed_label', __( 'Postponed', 'alex-tec-components' ) );
+				return $this->get_tec_status_label( 'get_postponed_label', __( 'Postponed', 'event-pages-for-the-events-calendar' ) );
 			case 'ongoing':
-				return __( 'Happening now', 'alex-tec-components' );
+				return __( 'Happening now', 'event-pages-for-the-events-calendar' );
 			case 'ended':
-				return __( 'Ended', 'alex-tec-components' );
+				return __( 'Ended', 'event-pages-for-the-events-calendar' );
 			default:
 				return '';
 		}
@@ -338,7 +338,7 @@ class Alex_TEC_Event_Hero {
 		 * @param bool $show     Default false.
 		 * @param int  $event_id Event ID.
 		 */
-		if ( ! apply_filters( 'alex_tec_event_hero_show_calendar_links', false, $event_id ) ) {
+		if ( ! apply_filters( 'eptec_hero_show_calendar_links', false, $event_id ) ) {
 			return array();
 		}
 
@@ -346,14 +346,14 @@ class Alex_TEC_Event_Hero {
 
 		if ( function_exists( 'tribe_get_gcal_link' ) ) {
 			$links[] = array(
-				'label' => __( 'Google Calendar', 'alex-tec-components' ),
+				'label' => __( 'Google Calendar', 'event-pages-for-the-events-calendar' ),
 				'url'   => (string) tribe_get_gcal_link( $event_id ),
 			);
 		}
 
 		if ( function_exists( 'tribe_get_single_ical_link' ) ) {
 			$links[] = array(
-				'label' => __( 'iCalendar', 'alex-tec-components' ),
+				'label' => __( 'iCalendar', 'event-pages-for-the-events-calendar' ),
 				'url'   => (string) tribe_get_single_ical_link( $event_id ),
 			);
 		}
@@ -385,7 +385,7 @@ class Alex_TEC_Event_Hero {
 		 * @param string[] $taxonomies Default `array( 'tribe_events_cat' )`.
 		 * @param int      $event_id   Event ID.
 		 */
-		$taxonomies = (array) apply_filters( 'alex_tec_event_hero_taxonomies', array( 'tribe_events_cat' ), $event_id );
+		$taxonomies = (array) apply_filters( 'eptec_hero_taxonomies', array( 'tribe_events_cat' ), $event_id );
 
 		/**
 		 * Filters whether badges link to their term archive.
@@ -393,7 +393,7 @@ class Alex_TEC_Event_Hero {
 		 * @param bool $link     Default true.
 		 * @param int  $event_id Event ID.
 		 */
-		$link = (bool) apply_filters( 'alex_tec_event_hero_link_terms', true, $event_id );
+		$link = (bool) apply_filters( 'eptec_hero_link_terms', true, $event_id );
 
 		/**
 		 * Filters the maximum number of badges per taxonomy (0 = no limit).
@@ -401,7 +401,7 @@ class Alex_TEC_Event_Hero {
 		 * @param int $max      Default 0.
 		 * @param int $event_id Event ID.
 		 */
-		$max    = max( 0, (int) apply_filters( 'alex_tec_event_hero_max_terms', 0, $event_id ) );
+		$max    = max( 0, (int) apply_filters( 'eptec_hero_max_terms', 0, $event_id ) );
 		$groups = array();
 
 		foreach ( array_unique( array_map( 'sanitize_key', $taxonomies ) ) as $taxonomy ) {
@@ -472,7 +472,7 @@ class Alex_TEC_Event_Hero {
 		}
 
 		return (float) str_replace( ',', '.', $digits ) <= 0.0001
-			? __( 'Free', 'alex-tec-components' )
+			? __( 'Free', 'event-pages-for-the-events-calendar' )
 			: $normalized;
 	}
 

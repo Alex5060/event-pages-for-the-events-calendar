@@ -3,22 +3,22 @@
  * Single event hero view.
  *
  * Override by copying this file to
- * `your-theme/alex-tec-components/single-event-hero/hero.php`.
+ * `your-theme/event-pages-for-the-events-calendar/hero.php`.
  *
- * @var array<string, mixed> $event_hero Hero data, see Alex_TEC_Event_Hero::get_data().
+ * @var array<string, mixed> $event_hero Hero data, see EPTEC_Event_Hero::get_data().
  *
- * @package Alex_TEC_Components
+ * @package Event_Pages_For_TEC
  */
 
 defined( 'ABSPATH' ) || exit;
 ?>
-<header class="<?php echo esc_attr( 'wp-block-group alignfull alex-tec-hero alex-tec-hero--event' . ( $event_hero['status'] ? ' alex-tec-hero--' . sanitize_html_class( $event_hero['status'] ) : '' ) ); ?>">
-	<div class="alex-tec-hero__inner">
-		<div class="alex-tec-event-hero__row">
-			<div class="alex-tec-event-hero__main">
+<header class="<?php echo esc_attr( 'wp-block-group alignfull eptec-hero eptec-hero--event' . ( $event_hero['status'] ? ' eptec-hero--' . sanitize_html_class( $event_hero['status'] ) : '' ) ); ?>">
+	<div class="eptec-hero__inner">
+		<div class="eptec-event-hero__row">
+			<div class="eptec-event-hero__main">
 				<?php if ( $event_hero['status_label'] ) : ?>
-					<p class="alex-tec-event-hero__status">
-						<span class="<?php echo esc_attr( 'alex-tec-badge alex-tec-badge--status alex-tec-badge--' . sanitize_html_class( $event_hero['status'] ) ); ?>">
+					<p class="eptec-event-hero__status">
+						<span class="<?php echo esc_attr( 'eptec-badge eptec-badge--status eptec-badge--' . sanitize_html_class( $event_hero['status'] ) ); ?>">
 							<?php echo esc_html( $event_hero['status_label'] ); ?>
 						</span>
 					</p>
@@ -27,35 +27,35 @@ defined( 'ABSPATH' ) || exit;
 				<h1 class="wp-block-heading"><?php echo esc_html( $event_hero['title'] ); ?></h1>
 
 				<?php if ( ! empty( $event_hero['terms'] ) ) : ?>
-					<div class="alex-tec-event-hero__terms">
-						<?php foreach ( (array) $event_hero['terms'] as $alex_tec_group ) : ?>
+					<div class="eptec-event-hero__terms">
+						<?php foreach ( (array) $event_hero['terms'] as $eptec_group ) : ?>
 							<ul
-								class="<?php echo esc_attr( 'alex-tec-event-hero__term-list alex-tec-event-hero__term-list--' . sanitize_html_class( $alex_tec_group['taxonomy'] ) ); ?>"
-								aria-label="<?php echo esc_attr( $alex_tec_group['label'] ); ?>"
+								class="<?php echo esc_attr( 'eptec-event-hero__term-list eptec-event-hero__term-list--' . sanitize_html_class( $eptec_group['taxonomy'] ) ); ?>"
+								aria-label="<?php echo esc_attr( $eptec_group['label'] ); ?>"
 							>
-								<?php foreach ( $alex_tec_group['items'] as $alex_tec_term ) : ?>
+								<?php foreach ( $eptec_group['items'] as $eptec_term ) : ?>
 									<li>
-										<?php if ( $alex_tec_term['url'] ) : ?>
-											<a class="alex-tec-badge alex-tec-badge--term" href="<?php echo esc_url( $alex_tec_term['url'] ); ?>">
-												<?php echo esc_html( $alex_tec_term['name'] ); ?>
+										<?php if ( $eptec_term['url'] ) : ?>
+											<a class="eptec-badge eptec-badge--term" href="<?php echo esc_url( $eptec_term['url'] ); ?>">
+												<?php echo esc_html( $eptec_term['name'] ); ?>
 											</a>
 										<?php else : ?>
-											<span class="alex-tec-badge alex-tec-badge--term">
-												<?php echo esc_html( $alex_tec_term['name'] ); ?>
+											<span class="eptec-badge eptec-badge--term">
+												<?php echo esc_html( $eptec_term['name'] ); ?>
 											</span>
 										<?php endif; ?>
 									</li>
 								<?php endforeach; ?>
 
-								<?php if ( ! empty( $alex_tec_group['hidden'] ) ) : ?>
+								<?php if ( ! empty( $eptec_group['hidden'] ) ) : ?>
 									<li>
-										<span class="alex-tec-badge alex-tec-badge--more">
+										<span class="eptec-badge eptec-badge--more">
 											<?php
 											echo esc_html(
 												sprintf(
 													/* translators: %d: number of terms that are not displayed. */
-													_n( '+%d more', '+%d more', (int) $alex_tec_group['hidden'], 'alex-tec-components' ),
-													(int) $alex_tec_group['hidden']
+													_n( '+%d more', '+%d more', (int) $eptec_group['hidden'], 'event-pages-for-the-events-calendar' ),
+													(int) $eptec_group['hidden']
 												)
 											);
 											?>
@@ -67,38 +67,38 @@ defined( 'ABSPATH' ) || exit;
 					</div>
 				<?php endif; ?>
 
-				<div class="alex-tec-event-hero__lines">
+				<div class="eptec-event-hero__lines">
 					<?php if ( $event_hero['date_line'] ) : ?>
-						<div class="alex-tec-event-hero__date">
+						<div class="eptec-event-hero__date">
 							<?php echo esc_html( $event_hero['date_line'] ); ?>
 						</div>
 					<?php endif; ?>
 
 					<?php if ( $event_hero['venue_name'] ) : ?>
-						<div class="alex-tec-event-hero__venue">
+						<div class="eptec-event-hero__venue">
 							<?php echo esc_html( $event_hero['venue_name'] ); ?>
 						</div>
 					<?php endif; ?>
 
 					<?php if ( $event_hero['address'] ) : ?>
-						<div class="alex-tec-event-hero__address">
+						<div class="eptec-event-hero__address">
 							<?php echo esc_html( $event_hero['address'] ); ?>
 						</div>
 					<?php endif; ?>
 				</div>
 
 				<?php if ( $event_hero['status_reason'] ) : ?>
-					<p class="alex-tec-event-hero__status-reason">
+					<p class="eptec-event-hero__status-reason">
 						<?php echo esc_html( $event_hero['status_reason'] ); ?>
 					</p>
 				<?php endif; ?>
 
 				<?php if ( ! empty( $event_hero['calendar_links'] ) ) : ?>
-					<p class="alex-tec-event-hero__calendar">
-						<span class="alex-tec-event-hero__calendar-label"><?php esc_html_e( 'Add to calendar:', 'alex-tec-components' ); ?></span>
-						<?php foreach ( (array) $event_hero['calendar_links'] as $alex_tec_link ) : ?>
-							<a class="alex-tec-event-hero__calendar-link" href="<?php echo esc_url( $alex_tec_link['url'] ); ?>" rel="nofollow">
-								<?php echo esc_html( $alex_tec_link['label'] ); ?>
+					<p class="eptec-event-hero__calendar">
+						<span class="eptec-event-hero__calendar-label"><?php esc_html_e( 'Add to calendar:', 'event-pages-for-the-events-calendar' ); ?></span>
+						<?php foreach ( (array) $event_hero['calendar_links'] as $eptec_link ) : ?>
+							<a class="eptec-event-hero__calendar-link" href="<?php echo esc_url( $eptec_link['url'] ); ?>" rel="nofollow">
+								<?php echo esc_html( $eptec_link['label'] ); ?>
 							</a>
 						<?php endforeach; ?>
 					</p>
@@ -106,8 +106,8 @@ defined( 'ABSPATH' ) || exit;
 			</div>
 
 			<?php if ( $event_hero['cost'] ) : ?>
-				<div class="alex-tec-event-hero__price">
-					<span class="alex-tec-badge alex-tec-badge--price">
+				<div class="eptec-event-hero__price">
+					<span class="eptec-badge eptec-badge--price">
 						<?php echo esc_html( $event_hero['cost'] ); ?>
 					</span>
 				</div>

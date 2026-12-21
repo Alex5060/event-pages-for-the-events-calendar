@@ -1,4 +1,4 @@
-Alex TEC Components
+Event Pages for The Events Calendar
 Copyright (C) 2026 Alex
 
 This program is free software: you can redistribute it and/or modify it under

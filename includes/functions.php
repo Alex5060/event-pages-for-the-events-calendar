@@ -1,38 +1,47 @@
 <?php
 /**
- * Helpers shared by the modules.
+ * Helper functions.
  *
- * @package Alex_TEC_Components
+ * @package Event_Pages_For_TEC
  */
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Returns the path of a module view, letting the theme override it.
+ * Returns the path of a view, letting the theme override it.
  *
  * A theme (or child theme) can copy a view to
- * `alex-tec-components/<module>/<view>.php` to replace it.
+ * `event-pages-for-the-events-calendar/<view>.php` to replace it.
  *
- * @param string $module Module folder name, e.g. `single-event-hero`.
- * @param string $view   View name without extension, e.g. `hero`.
+ * @param string $view View name without extension, e.g. `hero`.
  * @return string Absolute path of the view to include.
  */
-function alex_tec_components_locate_view( $module, $view ) {
-	$module   = sanitize_key( $module );
+function eptec_locate_view( $view ) {
 	$view     = sanitize_key( $view );
-	$default  = ALEX_TEC_COMPONENTS_PATH . 'modules/' . $module . '/views/' . $view . '.php';
-	$override = locate_template( 'alex-tec-components/' . $module . '/' . $view . '.php' );
+	$default  = EPTEC_PATH . 'views/' . $view . '.php';
+	$override = locate_template( 'event-pages-for-the-events-calendar/' . $view . '.php' );
 	$path     = $override ? $override : $default;
 
 	/**
-	 * Filters the path of a module view.
+	 * Filters the path of a view.
 	 *
 	 * @param string $path    Path that will be included.
-	 * @param string $module  Module folder name.
 	 * @param string $view    View name.
 	 * @param string $default Path of the view shipped with the plugin.
 	 */
-	$path = (string) apply_filters( 'alex_tec_components_view_path', $path, $module, $view, $default );
+	$path = (string) apply_filters( 'eptec_view_path', $path, $view, $default );
 
 	return is_readable( $path ) ? $path : $default;
+}
+
+/**
+ * Renders the hero of an event.
+ *
+ * Public API for themes that provide their own
+ * `tribe/events/single-event-blocks.php` template.
+ *
+ * @param int|null $event_id Event ID, defaults to the current post.
+ */
+function eptec_render_event_hero( $event_id = null ) {
+	EPTEC_Event_Hero::instance()->render( $event_id );
 }
