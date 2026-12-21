@@ -40,6 +40,13 @@ class EPTEC_Sidebar {
 	private $displayed_blocks = array();
 
 	/**
+	 * Parsed blocks of the event content, per event ID.
+	 *
+	 * @var array<int, array<int, array<string, mixed>>>
+	 */
+	private $parsed_content = array();
+
+	/**
 	 * Returns the shared instance.
 	 *
 	 * @return self
@@ -124,12 +131,14 @@ class EPTEC_Sidebar {
 				'block' => 'tribe/event-price',
 			),
 			'website'   => array(
-				'label' => __( 'Website', 'event-pages-for-the-events-calendar' ),
-				'block' => 'tribe/event-website',
+				'label'     => __( 'Website', 'event-pages-for-the-events-calendar' ),
+				'block'     => 'tribe/event-website',
+				'instances' => array( $this, 'default_website_instances' ),
 			),
 			'organizer' => array(
-				'label' => __( 'Organizer', 'event-pages-for-the-events-calendar' ),
-				'block' => 'tribe/event-organizer',
+				'label'     => __( 'Organizer', 'event-pages-for-the-events-calendar' ),
+				'block'     => 'tribe/event-organizer',
+				'instances' => array( $this, 'default_organizer_instances' ),
 			),
 		);
 
@@ -137,8 +146,14 @@ class EPTEC_Sidebar {
 		 * Filters the sidebar sections, in display order.
 		 *
 		 * Remove a key to hide a section, reorder the array to change the
-		 * order, or add a section with either a `block` (name and optional
-		 * `attrs`) or a `callback` receiving the event ID and returning HTML.
+		 * order, or add a section with either a `block` or a `callback`
+		 * receiving the event ID and returning HTML.
+		 *
+		 * A `block` section renders each occurrence of the block found in the
+		 * event content, with the attributes saved there (button text, chosen
+		 * organizer...). When the content has none, it renders the attribute
+		 * sets returned by the optional `instances` callback, or the block once
+		 * with its defaults. `attrs`, when given, override those attributes.
 		 *
 		 * @param array<string, array> $sections Sections keyed by ID.
 		 * @param int                  $event_id Event ID.
@@ -195,6 +210,9 @@ class EPTEC_Sidebar {
 		$html      = '';
 		$displayed = array();
 
+		// Parse the content once per render, never from an earlier one.
+		unset( $this->parsed_content[ $event_id ] );
+
 		$this->rendering = true;
 
 		foreach ( $this->get_sections( $event_id ) as $id => $section ) {
@@ -204,15 +222,17 @@ class EPTEC_Sidebar {
 			if ( ! empty( $section['callback'] ) && is_callable( $section['callback'] ) ) {
 				$content = (string) call_user_func( $section['callback'], $event_id );
 			} elseif ( ! empty( $section['block'] ) && WP_Block_Type_Registry::get_instance()->is_registered( $section['block'] ) ) {
-				$content = render_block(
-					array(
-						'blockName'    => (string) $section['block'],
-						'attrs'        => isset( $section['attrs'] ) ? (array) $section['attrs'] : array(),
-						'innerBlocks'  => array(),
-						'innerHTML'    => '',
-						'innerContent' => array(),
-					)
-				);
+				foreach ( $this->get_block_instances( $event_id, $section ) as $attrs ) {
+					$content .= render_block(
+						array(
+							'blockName'    => (string) $section['block'],
+							'attrs'        => $attrs,
+							'innerBlocks'  => array(),
+							'innerHTML'    => '',
+							'innerContent' => array(),
+						)
+					);
+				}
 			}
 
 			if ( ! $this->has_visible_content( $content ) ) {
@@ -235,6 +255,111 @@ class EPTEC_Sidebar {
 		$this->displayed_blocks[ $event_id ] = $displayed;
 
 		return $html;
+	}
+
+	/**
+	 * Returns the attribute sets to render for a block section.
+	 *
+	 * @param int                  $event_id Event ID.
+	 * @param array<string, mixed> $section  Section.
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function get_block_instances( $event_id, array $section ) {
+		$overrides = isset( $section['attrs'] ) ? (array) $section['attrs'] : array();
+		$found     = $this->find_blocks( $this->get_parsed_content( $event_id ), (string) $section['block'] );
+		$sets      = array();
+
+		if ( $found ) {
+			foreach ( $found as $block ) {
+				$sets[] = isset( $block['attrs'] ) ? (array) $block['attrs'] : array();
+			}
+		} elseif ( ! empty( $section['instances'] ) && is_callable( $section['instances'] ) ) {
+			$sets = (array) call_user_func( $section['instances'], $event_id );
+		} else {
+			$sets = array( array() );
+		}
+
+		$instances = array();
+
+		foreach ( $sets as $attrs ) {
+			$instances[] = array_merge( (array) $attrs, $overrides );
+		}
+
+		return $instances;
+	}
+
+	/**
+	 * Returns the parsed blocks of the event content.
+	 *
+	 * @param int $event_id Event ID.
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function get_parsed_content( $event_id ) {
+		if ( ! isset( $this->parsed_content[ $event_id ] ) ) {
+			$this->parsed_content[ $event_id ] = parse_blocks( (string) get_post_field( 'post_content', $event_id ) );
+		}
+
+		return $this->parsed_content[ $event_id ];
+	}
+
+	/**
+	 * Finds the occurrences of a block, nested blocks included.
+	 *
+	 * @param array<int, array<string, mixed>> $blocks Parsed blocks.
+	 * @param string                           $name   Block name.
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function find_blocks( array $blocks, $name ) {
+		$found = array();
+
+		foreach ( $blocks as $block ) {
+			if ( isset( $block['blockName'] ) && $name === $block['blockName'] ) {
+				$found[] = $block;
+			}
+
+			if ( ! empty( $block['innerBlocks'] ) ) {
+				$found = array_merge( $found, $this->find_blocks( (array) $block['innerBlocks'], $name ) );
+			}
+		}
+
+		return $found;
+	}
+
+	/**
+	 * Website button when the content has no website block: a neutral label
+	 * instead of the block editor placeholder.
+	 *
+	 * @param int $event_id Event ID.
+	 * @return array<int, array<string, mixed>>
+	 */
+	public function default_website_instances( $event_id ) {
+		unset( $event_id );
+
+		return array(
+			array( 'urlLabel' => __( 'Event website', 'event-pages-for-the-events-calendar' ) ),
+		);
+	}
+
+	/**
+	 * One organizer block per organizer of the event, when the content has none.
+	 *
+	 * @param int $event_id Event ID.
+	 * @return array<int, array<string, mixed>>
+	 */
+	public function default_organizer_instances( $event_id ) {
+		if ( ! function_exists( 'tribe_get_organizer_ids' ) ) {
+			return array();
+		}
+
+		$instances = array();
+
+		foreach ( (array) tribe_get_organizer_ids( $event_id ) as $organizer_id ) {
+			if ( $organizer_id ) {
+				$instances[] = array( 'organizer' => (int) $organizer_id );
+			}
+		}
+
+		return $instances;
 	}
 
 	/**

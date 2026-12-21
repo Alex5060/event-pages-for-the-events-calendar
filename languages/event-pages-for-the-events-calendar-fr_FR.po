@@ -3,8 +3,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Event Pages for The Events Calendar 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/event-pages-for-the-events-calendar\n"
-"POT-Creation-Date: 2026-12-21 19:42+0000\n"
-"PO-Revision-Date: 2026-12-21 19:42+0000\n"
+"POT-Creation-Date: 2026-12-21 19:50+0000\n"
+"PO-Revision-Date: 2026-12-21 19:50+0000\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -60,29 +60,33 @@ msgstr "iCalendar"
 msgid "Free"
 msgstr "Gratuit"
 
-#: includes/class-sidebar.php:111
+#: includes/class-sidebar.php:118
 msgid "Date and time"
 msgstr "Date et heure"
 
-#: includes/class-sidebar.php:115
+#: includes/class-sidebar.php:122
 msgid "Add to calendar"
 msgstr "Ajouter au calendrier"
 
-#: includes/class-sidebar.php:119
+#: includes/class-sidebar.php:126
 msgid "Venue"
 msgstr "Lieu"
 
-#: includes/class-sidebar.php:123
+#: includes/class-sidebar.php:130
 msgid "Price"
 msgstr "Prix"
 
-#: includes/class-sidebar.php:127
+#: includes/class-sidebar.php:134
 msgid "Website"
 msgstr "Site web"
 
-#: includes/class-sidebar.php:131
+#: includes/class-sidebar.php:139
 msgid "Organizer"
 msgstr "Organisateur"
+
+#: includes/class-sidebar.php:339
+msgid "Event website"
+msgstr "Site de l’événement"
 
 #: tec-templates/single-event-blocks.php:30
 msgid "Event details"

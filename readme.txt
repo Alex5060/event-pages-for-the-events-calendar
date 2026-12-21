@@ -75,6 +75,7 @@ The hero is used for events built with the block editor. Check that your theme d
 
 * New: event details sidebar next to the content, built from The Events Calendar blocks (date and time, calendar links, venue, price, website, organizer), with duplicates hidden in the content.
 * New filters for the sidebar sections, side and position on small screens.
+* Sidebar blocks keep the settings saved on the same blocks in the event content (button text, organizers, map...); without them, the event organizers and a neutral "Event website" button are shown.
 
 = 1.0.0 =
 
