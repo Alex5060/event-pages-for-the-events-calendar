@@ -277,7 +277,10 @@ class Alex_TEC_Event_Hero {
 	}
 
 	/**
-	 * Returns the label of a status, reusing The Events Calendar label filters.
+	 * Returns the label of a status.
+	 *
+	 * Canceled and postponed use The Events Calendar labels, so a site that
+	 * customized them gets the same wording in the hero.
 	 *
 	 * @param string $status Status.
 	 * @return string
@@ -285,9 +288,9 @@ class Alex_TEC_Event_Hero {
 	private function get_status_label( $status ) {
 		switch ( $status ) {
 			case 'canceled':
-				return (string) apply_filters( 'tec_event_status_canceled_label', __( 'Canceled', 'alex-tec-components' ) );
+				return $this->get_tec_status_label( 'get_canceled_label', __( 'Canceled', 'alex-tec-components' ) );
 			case 'postponed':
-				return (string) apply_filters( 'tec_event_status_postponed_label', __( 'Postponed', 'alex-tec-components' ) );
+				return $this->get_tec_status_label( 'get_postponed_label', __( 'Postponed', 'alex-tec-components' ) );
 			case 'ongoing':
 				return __( 'Happening now', 'alex-tec-components' );
 			case 'ended':
@@ -295,6 +298,31 @@ class Alex_TEC_Event_Hero {
 			default:
 				return '';
 		}
+	}
+
+	/**
+	 * Returns a status label from The Events Calendar, or a fallback.
+	 *
+	 * @param string $method   Method of Tribe\Events\Event_Status\Status_Labels.
+	 * @param string $fallback Label used when The Events Calendar has none.
+	 * @return string
+	 */
+	private function get_tec_status_label( $method, $fallback ) {
+		$class = 'Tribe\\Events\\Event_Status\\Status_Labels';
+
+		if ( function_exists( 'tribe' ) && class_exists( $class ) && method_exists( $class, $method ) ) {
+			try {
+				$label = (string) tribe( $class )->$method();
+
+				if ( '' !== $label ) {
+					return $label;
+				}
+			} catch ( Throwable $e ) {
+				unset( $e );
+			}
+		}
+
+		return $fallback;
 	}
 
 	/**
