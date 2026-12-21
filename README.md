@@ -16,10 +16,11 @@ the history of its hero module.
 | --- | --- |
 | `event-pages-for-the-events-calendar.php` | Bootstrap, dependency check, translations |
 | `includes/class-event-hero.php` | Hero data, rendering, TEC template override, "Event Date Time" block hiding |
+| `includes/class-sidebar.php` | Event details sidebar: section registry, TEC blocks rendered on the server, duplicates hidden in the content |
 | `includes/functions.php` | Public API (`eptec_render_event_hero()`) and theme-overridable views |
-| `tec-templates/single-event-blocks.php` | TEC block-editor single event template with the hero |
+| `tec-templates/single-event-blocks.php` | TEC block-editor single event template with the hero and the sidebar |
 | `views/hero.php` | Hero markup, overridable in `your-theme/event-pages-for-the-events-calendar/hero.php` |
-| `assets/css/hero.css` | Styles and CSS custom properties |
+| `assets/css/hero.css`, `assets/css/layout.css` | Hero and two-column layout styles, CSS custom properties |
 | `languages/` | POT and bundled French translation |
 
 Prefix: `eptec_` for PHP, `eptec-` for CSS.

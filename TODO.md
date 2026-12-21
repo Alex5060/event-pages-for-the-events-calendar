@@ -4,7 +4,9 @@ Feuille de route de l'extension. Les choix ci-dessous ont été validés ; la
 maquette de référence est sur le canevas « Fiche événement CLAIR – maquette
 colonne latérale ».
 
-## V1 — Colonne d'informations avec les blocs de TEC
+## V1 — Colonne d'informations avec les blocs de TEC — faite en 1.1.0
+
+Réglable par filtres (`eptec_sidebar_*`) en attendant la page de réglages.
 
 - Après le hero, mise en page en deux colonnes : contenu en blocs + colonne
   d'informations pratiques (`<aside>`), placée juste après le hero dans le HTML.

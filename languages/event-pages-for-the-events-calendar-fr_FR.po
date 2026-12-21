@@ -1,10 +1,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Event Pages for The Events Calendar 1.0.0\n"
+"Project-Id-Version: Event Pages for The Events Calendar 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/event-pages-for-the-events-calendar\n"
-"POT-Creation-Date: 2026-12-21 19:11+0000\n"
-"PO-Revision-Date: 2026-12-21 19:11+0000\n"
+"POT-Creation-Date: 2026-12-21 19:42+0000\n"
+"PO-Revision-Date: 2026-12-21 19:42+0000\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -19,46 +19,74 @@ msgstr "Event Pages for The Events Calendar"
 
 #. Description of the plugin
 #: event-pages-for-the-events-calendar.php
-msgid "A cleaner single event page for The Events Calendar: a hero header with status, taxonomies, date, venue and cost."
-msgstr "Une fiche événement plus claire pour The Events Calendar : un en-tête (hero) avec statut, taxonomies, date, lieu et prix."
+msgid "A cleaner single event page for The Events Calendar: a hero header and an event details sidebar."
+msgstr "Une fiche événement plus claire pour The Events Calendar : un en-tête (hero) et une colonne d’informations pratiques."
 
-#: event-pages-for-the-events-calendar.php:87
+#: event-pages-for-the-events-calendar.php:89
 #, php-format
 msgid "Event Pages for The Events Calendar is installed, but stays inactive until The Events Calendar %s or later is installed and activated."
 msgstr "Event Pages for The Events Calendar est installé, mais reste inactif tant que The Events Calendar %s ou une version ultérieure n’est pas installé et activé."
 
-#: includes/class-event-hero.php:158
+#: includes/class-event-hero.php:163
 #, php-format
 msgid "Originally scheduled for %s"
 msgstr "Initialement prévu le %s"
 
-#: includes/class-event-hero.php:291
+#: includes/class-event-hero.php:296
 msgid "Canceled"
 msgstr "Annulé"
 
-#: includes/class-event-hero.php:293
+#: includes/class-event-hero.php:298
 msgid "Postponed"
 msgstr "Reporté"
 
-#: includes/class-event-hero.php:295
+#: includes/class-event-hero.php:300
 msgid "Happening now"
 msgstr "En cours"
 
-#: includes/class-event-hero.php:297
+#: includes/class-event-hero.php:302
 msgid "Ended"
 msgstr "Terminé"
 
-#: includes/class-event-hero.php:349
+#: includes/class-event-hero.php:354
 msgid "Google Calendar"
 msgstr "Google Agenda"
 
-#: includes/class-event-hero.php:356
+#: includes/class-event-hero.php:361
 msgid "iCalendar"
 msgstr "iCalendar"
 
-#: includes/class-event-hero.php:475
+#: includes/class-event-hero.php:480
 msgid "Free"
 msgstr "Gratuit"
+
+#: includes/class-sidebar.php:111
+msgid "Date and time"
+msgstr "Date et heure"
+
+#: includes/class-sidebar.php:115
+msgid "Add to calendar"
+msgstr "Ajouter au calendrier"
+
+#: includes/class-sidebar.php:119
+msgid "Venue"
+msgstr "Lieu"
+
+#: includes/class-sidebar.php:123
+msgid "Price"
+msgstr "Prix"
+
+#: includes/class-sidebar.php:127
+msgid "Website"
+msgstr "Site web"
+
+#: includes/class-sidebar.php:131
+msgid "Organizer"
+msgstr "Organisateur"
+
+#: tec-templates/single-event-blocks.php:30
+msgid "Event details"
+msgstr "Informations pratiques"
 
 #: views/hero.php:98
 msgid "Add to calendar:"
