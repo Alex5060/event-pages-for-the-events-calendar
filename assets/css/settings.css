@@ -1,0 +1,97 @@
+/* Event page settings screen. */
+.eptec-settings__intro {
+	max-width: 46rem;
+}
+
+.eptec-settings__gaps .notice {
+	margin: 1em 0 0;
+}
+
+.eptec-settings h2 {
+	margin-top: 2em;
+}
+
+.eptec-settings__group {
+	transition: opacity .2s;
+}
+
+.eptec-settings__group.is-disabled {
+	opacity: .5;
+}
+
+.eptec-settings__table {
+	max-width: 46rem;
+	margin-top: 1em;
+}
+
+.eptec-settings__table caption {
+	padding: 0 0 .5em;
+	font-weight: 600;
+	text-align: left;
+}
+
+.eptec-settings__table th[scope="row"] {
+	font-weight: 400;
+}
+
+.eptec-settings__device {
+	width: 6.5rem;
+	text-align: center !important;
+}
+
+.eptec-settings__device label {
+	display: block;
+}
+
+.eptec-settings__handle-col {
+	width: 1.75rem;
+	padding-right: 0 !important;
+}
+
+.eptec-settings__handle {
+	color: #8c8f94;
+	cursor: move;
+}
+
+.eptec-settings__row-label {
+	display: flex;
+	align-items: center;
+	gap: .5rem;
+}
+
+.eptec-settings__move {
+	flex: none;
+	margin-left: auto;
+	white-space: nowrap;
+}
+
+.eptec-settings__move .button-link {
+	color: #50575e;
+	vertical-align: middle;
+}
+
+.eptec-settings__move .button-link:hover,
+.eptec-settings__move .button-link:focus {
+	color: #2271b1;
+}
+
+.eptec-settings__table--sortable tbody tr:first-child [data-eptec-move="up"],
+.eptec-settings__table--sortable tbody tr:last-child [data-eptec-move="down"] {
+	visibility: hidden;
+}
+
+.eptec-settings__table--sortable .ui-sortable-helper {
+	display: table;
+	background: #fff;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, .15);
+}
+
+.eptec-settings__table--sortable .ui-sortable-placeholder {
+	visibility: visible !important;
+	background: #f0f6fc;
+}
+
+.eptec-settings__breakpoints {
+	margin-top: 1.5em;
+	max-width: 46rem;
+}

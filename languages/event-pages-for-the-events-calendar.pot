@@ -1,9 +1,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Event Pages for The Events Calendar 1.1.0\n"
+"Project-Id-Version: Event Pages for The Events Calendar\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/event-pages-for-the-events-calendar\n"
-"POT-Creation-Date: 2026-12-21 19:50+0000\n"
+"POT-Creation-Date: 2026-12-21 20:12+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -19,69 +19,240 @@ msgstr ""
 msgid "A cleaner single event page for The Events Calendar: a hero header and an event details sidebar."
 msgstr ""
 
-#: event-pages-for-the-events-calendar.php:89
+#: event-pages-for-the-events-calendar.php:95
 #, php-format
 msgid "Event Pages for The Events Calendar is installed, but stays inactive until The Events Calendar %s or later is installed and activated."
 msgstr ""
 
-#: includes/class-event-hero.php:163
+#: includes/class-event-hero.php:198
 #, php-format
 msgid "Originally scheduled for %s"
 msgstr ""
 
-#: includes/class-event-hero.php:296
+#: includes/class-event-hero.php:368
 msgid "Canceled"
 msgstr ""
 
-#: includes/class-event-hero.php:298
+#: includes/class-event-hero.php:370
 msgid "Postponed"
 msgstr ""
 
-#: includes/class-event-hero.php:300
+#: includes/class-event-hero.php:372
 msgid "Happening now"
 msgstr ""
 
-#: includes/class-event-hero.php:302
+#: includes/class-event-hero.php:374
 msgid "Ended"
 msgstr ""
 
-#: includes/class-event-hero.php:354
+#: includes/class-event-hero.php:428
 msgid "Google Calendar"
 msgstr ""
 
-#: includes/class-event-hero.php:361
+#: includes/class-event-hero.php:435
 msgid "iCalendar"
 msgstr ""
 
-#: includes/class-event-hero.php:480
+#: includes/class-event-hero.php:554
 msgid "Free"
 msgstr ""
 
-#: includes/class-sidebar.php:118
+#: includes/class-settings-page.php:80 includes/class-settings-page.php:81 includes/class-settings-page.php:178
+msgid "Event page"
+msgstr ""
+
+#: includes/class-settings-page.php:112
+msgid "Settings"
+msgstr ""
+
+#: includes/class-settings-page.php:141
+#, php-format
+msgid "%1$s moved to position %2$d of %3$d."
+msgstr ""
+
+#: includes/class-settings-page.php:157
+#, php-format
+msgid "The event date is shown nowhere on: %s."
+msgstr ""
+
+#: includes/class-settings-page.php:159
+#, php-format
+msgid "The venue is shown nowhere on: %s."
+msgstr ""
+
+#: includes/class-settings-page.php:180
+msgid "Choose what single event pages show. Developers can still adjust everything with the plugin filters, which run after these settings."
+msgstr ""
+
+#: includes/class-settings-page.php:193
+msgid "Header (hero)"
+msgstr ""
+
+#: includes/class-settings-page.php:197
+msgid "Show a header with the title, the status and the key information"
+msgstr ""
+
+#: includes/class-settings-page.php:201
+msgid "The title and the status (canceled, postponed, happening now, ended) are always shown."
+msgstr ""
+
+#: includes/class-settings-page.php:207
+msgid "Header elements"
+msgstr ""
+
+#: includes/class-settings-page.php:217
+msgid "Event details sidebar"
+msgstr ""
+
+#: includes/class-settings-page.php:221
+msgid "Show the event details in a column next to the content"
+msgstr ""
+
+#: includes/class-settings-page.php:225
+msgid "The sidebar shows The Events Calendar blocks. A block shown in the sidebar is hidden in the event content."
+msgstr ""
+
+#: includes/class-settings-page.php:231 includes/class-settings-page.php:234
+msgid "Position"
+msgstr ""
+
+#: includes/class-settings-page.php:235
+msgid "Right"
+msgstr ""
+
+#: includes/class-settings-page.php:236
+msgid "Left"
+msgstr ""
+
+#: includes/class-settings-page.php:241 includes/class-settings-page.php:244
+msgid "On tablets and phones"
+msgstr ""
+
+#: includes/class-settings-page.php:245
+msgid "Before the content"
+msgstr ""
+
+#: includes/class-settings-page.php:246
+msgid "After the content"
+msgstr ""
+
+#: includes/class-settings-page.php:251
+msgid "Free zone"
+msgstr ""
+
+#: includes/class-settings-page.php:266
+msgid "Sections"
+msgstr ""
+
+#: includes/class-settings-page.php:275
+msgid "Drag the sections, or use the arrow buttons, to change their order."
+msgstr ""
+
+#: includes/class-settings-page.php:284
+#, php-format
+msgid "Mobile: screens up to %1$d px wide. Tablet: up to %2$d px. Desktop: wider. The sidebar goes above or below the content on tablets and phones."
+msgstr ""
+
+#: includes/class-settings-page.php:342
+msgid "Order"
+msgstr ""
+
+#: includes/class-settings-page.php:344
+msgid "Element"
+msgstr ""
+
+#: includes/class-settings-page.php:369
+#, php-format
+msgid "Move %s up"
+msgstr ""
+
+#: includes/class-settings-page.php:378
+#, php-format
+msgid "Move %s down"
+msgstr ""
+
+#: includes/class-settings-page.php:398
+#, php-format
+msgid "%1$s on %2$s"
+msgstr ""
+
+#: includes/class-settings-page.php:430
+msgid "— None —"
+msgstr ""
+
+#: includes/class-settings-page.php:443
+msgid "A synced pattern shown in the sidebar of every event: a donation button, a contact, a newsletter form..."
+msgstr ""
+
+#: includes/class-settings-page.php:444
+msgid "Manage patterns"
+msgstr ""
+
+#: includes/class-settings.php:44
+msgid "Desktop"
+msgstr ""
+
+#: includes/class-settings.php:45
+msgid "Tablet"
+msgstr ""
+
+#: includes/class-settings.php:46
+msgid "Mobile"
+msgstr ""
+
+#: includes/class-settings.php:57
+msgid "Categories"
+msgstr ""
+
+#: includes/class-settings.php:58 includes/class-sidebar.php:140
 msgid "Date and time"
 msgstr ""
 
-#: includes/class-sidebar.php:122
-msgid "Add to calendar"
+#: includes/class-settings.php:59
+msgid "Venue and address"
 msgstr ""
 
-#: includes/class-sidebar.php:126
+#: includes/class-settings.php:60
+msgid "Price badge"
+msgstr ""
+
+#: includes/class-settings.php:61
+msgid "\"Add to calendar\" links"
+msgstr ""
+
+#: includes/class-settings.php:72
+msgid "Date and time, with \"Add to calendar\""
+msgstr ""
+
+#: includes/class-settings.php:73 includes/class-sidebar.php:144
 msgid "Venue"
 msgstr ""
 
-#: includes/class-sidebar.php:130
+#: includes/class-settings.php:74 includes/class-sidebar.php:148
 msgid "Price"
 msgstr ""
 
-#: includes/class-sidebar.php:134
+#: includes/class-settings.php:75 includes/class-sidebar.php:152
 msgid "Website"
 msgstr ""
 
-#: includes/class-sidebar.php:139
+#: includes/class-settings.php:76 includes/class-sidebar.php:157
 msgid "Organizer"
 msgstr ""
 
-#: includes/class-sidebar.php:339
+#: includes/class-settings.php:77
+msgid "Free zone (synced pattern)"
+msgstr ""
+
+#: includes/class-sidebar.php:162
+msgid "More information"
+msgstr ""
+
+#: includes/class-sidebar.php:173
+msgid "Status"
+msgstr ""
+
+#: includes/class-sidebar.php:552
 msgid "Event website"
 msgstr ""
 

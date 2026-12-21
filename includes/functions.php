@@ -45,3 +45,17 @@ function eptec_locate_view( $view ) {
 function eptec_render_event_hero( $event_id = null ) {
 	EPTEC_Event_Hero::instance()->render( $event_id );
 }
+
+/**
+ * Returns the classes hiding a hero element on some screens, with a leading
+ * space, for use in a `class` attribute of a hero view.
+ *
+ * @param array<string, mixed> $event_hero Hero data.
+ * @param string               $element    `terms`, `date`, `venue`, `cost` or `calendar`.
+ * @return string
+ */
+function eptec_hero_visibility_class( $event_hero, $element ) {
+	$classes = isset( $event_hero['visibility'][ $element ] ) ? trim( (string) $event_hero['visibility'][ $element ] ) : '';
+
+	return '' === $classes ? '' : ' ' . $classes;
+}
