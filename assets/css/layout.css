@@ -80,6 +80,34 @@
 	margin-bottom: 0;
 }
 
+/*
+ * Venue: TEC puts the address and the map side by side from 768px, too narrow
+ * for a card. Stack them, the map full width (Google, or Leaflet with MapSwap).
+ */
+.eptec-sidebar .tribe-block__venue,
+.eptec-sidebar .tribe-block__venue.tribe-block__venue--has-map {
+	flex-direction: column;
+	max-width: none;
+}
+
+.eptec-sidebar .tribe-block__venue .tribe-block__venue__meta,
+.eptec-sidebar .tribe-block__venue .tribe-block__venue__map {
+	width: 100%;
+	margin-right: 0;
+}
+
+.eptec-sidebar .tribe-block__venue__map {
+	margin-top: .75rem;
+	border-radius: calc(var(--eptec-section-radius) / 2);
+	overflow: hidden;
+}
+
+.eptec-sidebar .tribe-block__venue__map iframe,
+.eptec-sidebar .tribe-block__venue__map .leaflet-map {
+	width: 100% !important;
+	max-width: 100%;
+}
+
 /* TEC spaces these out for the content column; in a card the gap is enough. */
 .eptec-sidebar .tribe-events-schedule__datetime,
 .eptec-sidebar .tribe-events-c-subscribe-dropdown {
