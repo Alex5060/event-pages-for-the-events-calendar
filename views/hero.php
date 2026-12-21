@@ -12,31 +12,19 @@
 
 defined( 'ABSPATH' ) || exit;
 ?>
-<header class="wp-block-group alignfull alex-tec-hero alex-tec-hero--event">
+<header class="<?php echo esc_attr( 'wp-block-group alignfull alex-tec-hero alex-tec-hero--event' . ( $event_hero['status'] ? ' alex-tec-hero--' . sanitize_html_class( $event_hero['status'] ) : '' ) ); ?>">
 	<div class="alex-tec-hero__inner">
 		<div class="alex-tec-event-hero__row">
 			<div class="alex-tec-event-hero__main">
+				<?php if ( $event_hero['status_label'] ) : ?>
+					<p class="alex-tec-event-hero__status">
+						<span class="<?php echo esc_attr( 'alex-tec-badge alex-tec-badge--status alex-tec-badge--' . sanitize_html_class( $event_hero['status'] ) ); ?>">
+							<?php echo esc_html( $event_hero['status_label'] ); ?>
+						</span>
+					</p>
+				<?php endif; ?>
+
 				<h1 class="wp-block-heading"><?php echo esc_html( $event_hero['title'] ); ?></h1>
-
-				<div class="alex-tec-event-hero__lines">
-					<?php if ( $event_hero['date_line'] ) : ?>
-						<div class="alex-tec-event-hero__date">
-							<?php echo esc_html( $event_hero['date_line'] ); ?>
-						</div>
-					<?php endif; ?>
-
-					<?php if ( $event_hero['venue_name'] ) : ?>
-						<div class="alex-tec-event-hero__venue">
-							<?php echo esc_html( $event_hero['venue_name'] ); ?>
-						</div>
-					<?php endif; ?>
-
-					<?php if ( $event_hero['address'] ) : ?>
-						<div class="alex-tec-event-hero__address">
-							<?php echo esc_html( $event_hero['address'] ); ?>
-						</div>
-					<?php endif; ?>
-				</div>
 
 				<?php if ( ! empty( $event_hero['terms'] ) ) : ?>
 					<div class="alex-tec-event-hero__terms">
@@ -77,6 +65,43 @@ defined( 'ABSPATH' ) || exit;
 							</ul>
 						<?php endforeach; ?>
 					</div>
+				<?php endif; ?>
+
+				<div class="alex-tec-event-hero__lines">
+					<?php if ( $event_hero['date_line'] ) : ?>
+						<div class="alex-tec-event-hero__date">
+							<?php echo esc_html( $event_hero['date_line'] ); ?>
+						</div>
+					<?php endif; ?>
+
+					<?php if ( $event_hero['venue_name'] ) : ?>
+						<div class="alex-tec-event-hero__venue">
+							<?php echo esc_html( $event_hero['venue_name'] ); ?>
+						</div>
+					<?php endif; ?>
+
+					<?php if ( $event_hero['address'] ) : ?>
+						<div class="alex-tec-event-hero__address">
+							<?php echo esc_html( $event_hero['address'] ); ?>
+						</div>
+					<?php endif; ?>
+				</div>
+
+				<?php if ( $event_hero['status_reason'] ) : ?>
+					<p class="alex-tec-event-hero__status-reason">
+						<?php echo esc_html( $event_hero['status_reason'] ); ?>
+					</p>
+				<?php endif; ?>
+
+				<?php if ( ! empty( $event_hero['calendar_links'] ) ) : ?>
+					<p class="alex-tec-event-hero__calendar">
+						<span class="alex-tec-event-hero__calendar-label"><?php esc_html_e( 'Add to calendar:', 'alex-tec-components' ); ?></span>
+						<?php foreach ( (array) $event_hero['calendar_links'] as $alex_tec_link ) : ?>
+							<a class="alex-tec-event-hero__calendar-link" href="<?php echo esc_url( $alex_tec_link['url'] ); ?>" rel="nofollow">
+								<?php echo esc_html( $alex_tec_link['label'] ); ?>
+							</a>
+						<?php endforeach; ?>
+					</p>
 				<?php endif; ?>
 			</div>
 

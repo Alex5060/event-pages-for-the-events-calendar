@@ -7,6 +7,10 @@
 	--alex-tec-hero-content-width: var(--wp--style--global--wide-size, 1200px);
 	--alex-tec-hero-padding-inline: clamp(20px, 4vw, 48px);
 	--alex-tec-hero-muted: rgba(0, 0, 0, .7);
+	--alex-tec-hero-status-canceled: #b32d2e;
+	--alex-tec-hero-status-postponed: #8a5a00;
+	--alex-tec-hero-status-ongoing: #1a7f37;
+	--alex-tec-hero-status-ended: #50575e;
 
 	position: relative;
 	overflow: hidden;
@@ -85,7 +89,7 @@
 	display: flex;
 	flex-wrap: wrap;
 	gap: .5rem;
-	margin-top: 1rem;
+	margin: 0 0 1rem;
 }
 
 .alex-tec-event-hero__term-list {
@@ -106,6 +110,51 @@
 	padding: .2rem .65rem;
 	font-size: .85rem;
 	font-weight: 500;
+}
+
+.alex-tec-event-hero__status {
+	margin: 0 0 .75rem;
+}
+
+.alex-tec-badge--status {
+	--alex-tec-status-color: var(--alex-tec-hero-status-ended);
+
+	border-color: var(--alex-tec-status-color);
+	background: var(--alex-tec-status-color);
+	color: #fff;
+	font-size: .85rem;
+	letter-spacing: .02em;
+	text-transform: uppercase;
+}
+
+.alex-tec-badge--canceled {
+	--alex-tec-status-color: var(--alex-tec-hero-status-canceled);
+}
+
+.alex-tec-badge--postponed {
+	--alex-tec-status-color: var(--alex-tec-hero-status-postponed);
+}
+
+.alex-tec-badge--ongoing {
+	--alex-tec-status-color: var(--alex-tec-hero-status-ongoing);
+}
+
+.alex-tec-event-hero__status-reason {
+	max-width: 60ch;
+	margin: .75rem 0 0;
+	font-style: italic;
+}
+
+.alex-tec-event-hero__calendar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .25rem .75rem;
+	margin: 1rem 0 0;
+	font-size: .9rem;
+}
+
+.alex-tec-event-hero__calendar-label {
+	color: var(--alex-tec-hero-muted);
 }
 
 a.alex-tec-badge {

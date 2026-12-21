@@ -130,16 +130,39 @@ class Alex_TEC_Event_Hero {
 			return array();
 		}
 
-		$venue = $this->get_venue_data( $event_id );
-		$data  = array(
-			'event_id'   => $event_id,
-			'title'      => get_the_title( $event_id ),
-			'date_line'  => $this->get_date_line( $event_id ),
-			'venue_name' => $venue['name'],
-			'address'    => $venue['address'],
-			'cost'       => $this->get_cost_label( $event_id ),
-			'terms'      => $this->get_term_groups( $event_id ),
+		$venue  = $this->get_venue_data( $event_id );
+		$status = $this->get_status( $event_id );
+		$data   = array(
+			'event_id'       => $event_id,
+			'title'          => get_the_title( $event_id ),
+			'status'         => $status['status'],
+			'status_label'   => $status['label'],
+			'status_reason'  => $status['reason'],
+			'date_line'      => $this->get_date_line( $event_id ),
+			'venue_name'     => $venue['name'],
+			'address'        => $venue['address'],
+			'cost'           => $this->get_cost_label( $event_id ),
+			'terms'          => $this->get_term_groups( $event_id ),
+			'calendar_links' => array(),
 		);
+
+		// A canceled event keeps what identifies it, not what invites to attend.
+		if ( 'canceled' === $data['status'] ) {
+			$data['cost'] = '';
+		}
+
+		// A postponed event has no new date yet: the current one is obsolete.
+		if ( 'postponed' === $data['status'] && $data['date_line'] ) {
+			$data['date_line'] = sprintf(
+				/* translators: %s: original date and time of the event. */
+				__( 'Originally scheduled for %s', 'alex-tec-components' ),
+				$data['date_line']
+			);
+		}
+
+		if ( ! in_array( $data['status'], array( 'canceled', 'postponed', 'ended' ), true ) ) {
+			$data['calendar_links'] = $this->get_calendar_links( $event_id );
+		}
 
 		/**
 		 * Filters the hero data.
@@ -147,11 +170,16 @@ class Alex_TEC_Event_Hero {
 		 * @param array<string, mixed> $data {
 		 *     @type int    $event_id   Event ID.
 		 *     @type string $title      Event title.
+		 *     @type string $status     Empty for a normal upcoming event, or
+		 *                              `ongoing`, `ended`, `canceled`, `postponed`.
+		 *     @type string $status_label  Status badge label.
+		 *     @type string $status_reason Reason given in The Events Calendar.
 		 *     @type string $date_line  Date and time range.
 		 *     @type string $venue_name Venue name.
 		 *     @type string $address    Venue address.
 		 *     @type string $cost       Cost label.
 		 *     @type array  $terms      Term groups, see get_term_groups().
+		 *     @type array  $calendar_links "Add to calendar" links (label, url).
 		 * }
 		 * @param int                  $event_id Event ID.
 		 */
@@ -173,13 +201,17 @@ class Alex_TEC_Event_Hero {
 		$event_hero = wp_parse_args(
 			$event_hero,
 			array(
-				'event_id'   => 0,
-				'title'      => '',
-				'date_line'  => '',
-				'venue_name' => '',
-				'address'    => '',
-				'cost'       => '',
-				'terms'      => array(),
+				'event_id'       => 0,
+				'title'          => '',
+				'status'         => '',
+				'status_label'   => '',
+				'status_reason'  => '',
+				'date_line'      => '',
+				'venue_name'     => '',
+				'address'        => '',
+				'cost'           => '',
+				'terms'          => array(),
+				'calendar_links' => array(),
 			)
 		);
 
@@ -196,6 +228,144 @@ class Alex_TEC_Event_Hero {
 		 * @param array<string, mixed> $event_hero Hero data.
 		 */
 		echo apply_filters( 'alex_tec_event_hero_html', $html, $event_hero ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The view escapes its output.
+	}
+
+	/**
+	 * Returns the status shown as a badge.
+	 *
+	 * Normal upcoming events have no badge. Canceled and postponed come from
+	 * The Events Calendar event status; ongoing and ended from the dates.
+	 *
+	 * @param int $event_id Event ID.
+	 * @return array{status:string,label:string,reason:string}
+	 */
+	private function get_status( $event_id ) {
+		$event  = function_exists( 'tribe_get_event' ) ? tribe_get_event( $event_id ) : null;
+		$status = '';
+		$reason = '';
+
+		if ( $event instanceof WP_Post ) {
+			$tec_status = isset( $event->event_status ) ? (string) $event->event_status : '';
+
+			if ( in_array( $tec_status, array( 'canceled', 'postponed' ), true ) ) {
+				$status = $tec_status;
+				$reason = isset( $event->event_status_reason ) ? trim( wp_strip_all_tags( (string) $event->event_status_reason ) ) : '';
+			} elseif ( isset( $event->dates->start_utc, $event->dates->end_utc ) ) {
+				$now = time();
+
+				if ( $event->dates->end_utc->getTimestamp() < $now ) {
+					$status = 'ended';
+				} elseif ( $event->dates->start_utc->getTimestamp() <= $now ) {
+					$status = 'ongoing';
+				}
+			}
+		}
+
+		/**
+		 * Filters the hero status.
+		 *
+		 * @param string $status   Empty, `ongoing`, `ended`, `canceled` or `postponed`.
+		 * @param int    $event_id Event ID.
+		 */
+		$status = (string) apply_filters( 'alex_tec_event_hero_status', $status, $event_id );
+
+		return array(
+			'status' => $status,
+			'label'  => $this->get_status_label( $status ),
+			'reason' => $reason,
+		);
+	}
+
+	/**
+	 * Returns the label of a status.
+	 *
+	 * Canceled and postponed use The Events Calendar labels, so a site that
+	 * customized them gets the same wording in the hero.
+	 *
+	 * @param string $status Status.
+	 * @return string
+	 */
+	private function get_status_label( $status ) {
+		switch ( $status ) {
+			case 'canceled':
+				return $this->get_tec_status_label( 'get_canceled_label', __( 'Canceled', 'alex-tec-components' ) );
+			case 'postponed':
+				return $this->get_tec_status_label( 'get_postponed_label', __( 'Postponed', 'alex-tec-components' ) );
+			case 'ongoing':
+				return __( 'Happening now', 'alex-tec-components' );
+			case 'ended':
+				return __( 'Ended', 'alex-tec-components' );
+			default:
+				return '';
+		}
+	}
+
+	/**
+	 * Returns a status label from The Events Calendar, or a fallback.
+	 *
+	 * @param string $method   Method of Tribe\Events\Event_Status\Status_Labels.
+	 * @param string $fallback Label used when The Events Calendar has none.
+	 * @return string
+	 */
+	private function get_tec_status_label( $method, $fallback ) {
+		$class = 'Tribe\\Events\\Event_Status\\Status_Labels';
+
+		if ( function_exists( 'tribe' ) && class_exists( $class ) && method_exists( $class, $method ) ) {
+			try {
+				$label = (string) tribe( $class )->$method();
+
+				if ( '' !== $label ) {
+					return $label;
+				}
+			} catch ( Throwable $e ) {
+				unset( $e );
+			}
+		}
+
+		return $fallback;
+	}
+
+	/**
+	 * Returns the "Add to calendar" links, disabled by default.
+	 *
+	 * @param int $event_id Event ID.
+	 * @return array<int, array{label:string,url:string}>
+	 */
+	private function get_calendar_links( $event_id ) {
+		/**
+		 * Filters whether the hero shows "Add to calendar" links.
+		 *
+		 * @param bool $show     Default false.
+		 * @param int  $event_id Event ID.
+		 */
+		if ( ! apply_filters( 'alex_tec_event_hero_show_calendar_links', false, $event_id ) ) {
+			return array();
+		}
+
+		$links = array();
+
+		if ( function_exists( 'tribe_get_gcal_link' ) ) {
+			$links[] = array(
+				'label' => __( 'Google Calendar', 'alex-tec-components' ),
+				'url'   => (string) tribe_get_gcal_link( $event_id ),
+			);
+		}
+
+		if ( function_exists( 'tribe_get_single_ical_link' ) ) {
+			$links[] = array(
+				'label' => __( 'iCalendar', 'alex-tec-components' ),
+				'url'   => (string) tribe_get_single_ical_link( $event_id ),
+			);
+		}
+
+		return array_values(
+			array_filter(
+				$links,
+				static function ( $link ) {
+					return '' !== $link['url'];
+				}
+			)
+		);
 	}
 
 	/**
