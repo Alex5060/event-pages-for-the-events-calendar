@@ -50,6 +50,9 @@
 }
 
 .eptec-sidebar__section {
+	display: flex;
+	flex-direction: column;
+	gap: .75rem;
 	padding: var(--eptec-section-padding);
 	border: 1px solid var(--eptec-section-border);
 	border-radius: var(--eptec-section-radius);

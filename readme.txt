@@ -24,7 +24,7 @@ The hero shows:
 
 A canceled event keeps its date and venue but hides its cost; a postponed event shows its date as "Originally scheduled for…". The "Event Date Time" block is hidden below the hero, which already shows the same information.
 
-The sidebar shows The Events Calendar's own blocks, rendered for the event: date and time, "Add to calendar" links, venue (with its map), price, website and organizer. Empty sections are skipped, and a block shown in the sidebar is hidden in the content so nothing appears twice. On small screens the sidebar goes between the hero and the content. A map plugin that replaces The Events Calendar's venue map also works in the sidebar.
+The sidebar shows The Events Calendar's own blocks, rendered for the event: date and time with the "Add to calendar" links in the same card, venue (with its map), price, website and organizer. Empty sections are skipped, and a block shown in the sidebar is hidden in the content so nothing appears twice. On small screens the sidebar goes between the hero and the content. A map plugin that replaces The Events Calendar's venue map also works in the sidebar.
 
 The Events Calendar 6.0 or later must be installed and active. Without it, the plugin stays inactive and an admin notice explains why.
 
@@ -46,7 +46,7 @@ Filters for developers:
 * `eptec_hide_datetime_block`: hide the "Event Date Time" block below the hero. Default `true`.
 * `eptec_hero_data` and `eptec_hero_html`: hero data and HTML.
 * `eptec_sidebar_enabled`: show the sidebar. Default `true`.
-* `eptec_sidebar_sections`: sidebar sections in display order. Remove a key to hide one, reorder the array, or add a section with a `block` (name and `attrs`) or a `callback` returning HTML.
+* `eptec_sidebar_sections`: sidebar sections in display order. Remove a key to hide one, reorder the array, or add a section with a `block` (or several `blocks` in the same card, with optional `attrs`) or a `callback` returning HTML.
 * `eptec_sidebar_position`: `right` (default) or `left`.
 * `eptec_sidebar_mobile_position`: `before` (default) or `after` the content on small screens.
 * `eptec_view_path`: path of a view.
@@ -73,7 +73,7 @@ The hero is used for events built with the block editor. Check that your theme d
 
 = 1.1.0 =
 
-* New: event details sidebar next to the content, built from The Events Calendar blocks (date and time, calendar links, venue, price, website, organizer), with duplicates hidden in the content.
+* New: event details sidebar next to the content, built from The Events Calendar blocks (date and time with calendar links, venue, price, website, organizer), with duplicates hidden in the content.
 * New filters for the sidebar sections, side and position on small screens.
 * Sidebar blocks keep the settings saved on the same blocks in the event content (button text, organizers, map...); without them, the event organizers and a neutral "Event website" button are shown.
 

@@ -110,17 +110,13 @@ class EPTEC_Sidebar {
 	 * Returns the sections of the sidebar, in display order.
 	 *
 	 * @param int $event_id Event ID.
-	 * @return array<string, array{label:string,block?:string,attrs?:array<string, mixed>,callback?:callable}>
+	 * @return array<string, array{label:string,block?:string,blocks?:string[],attrs?:array<string, mixed>,instances?:callable,callback?:callable}>
 	 */
 	public function get_sections( $event_id ) {
 		$sections = array(
 			'datetime'  => array(
-				'label' => __( 'Date and time', 'event-pages-for-the-events-calendar' ),
-				'block' => 'tribe/event-datetime',
-			),
-			'links'     => array(
-				'label' => __( 'Add to calendar', 'event-pages-for-the-events-calendar' ),
-				'block' => 'tribe/event-links',
+				'label'  => __( 'Date and time', 'event-pages-for-the-events-calendar' ),
+				'blocks' => array( 'tribe/event-datetime', 'tribe/event-links' ),
 			),
 			'venue'     => array(
 				'label' => __( 'Venue', 'event-pages-for-the-events-calendar' ),
@@ -146,8 +142,9 @@ class EPTEC_Sidebar {
 		 * Filters the sidebar sections, in display order.
 		 *
 		 * Remove a key to hide a section, reorder the array to change the
-		 * order, or add a section with either a `block` or a `callback`
-		 * receiving the event ID and returning HTML.
+		 * order, or add a section with either a `block` (or several in
+		 * `blocks`, shown in the same card) or a `callback` receiving the
+		 * event ID and returning HTML.
 		 *
 		 * A `block` section renders each occurrence of the block found in the
 		 * event content, with the attributes saved there (button text, chosen
@@ -219,19 +216,34 @@ class EPTEC_Sidebar {
 			$section = (array) $section;
 			$content = '';
 
+			$shown = array();
+
 			if ( ! empty( $section['callback'] ) && is_callable( $section['callback'] ) ) {
 				$content = (string) call_user_func( $section['callback'], $event_id );
-			} elseif ( ! empty( $section['block'] ) && WP_Block_Type_Registry::get_instance()->is_registered( $section['block'] ) ) {
-				foreach ( $this->get_block_instances( $event_id, $section ) as $attrs ) {
-					$content .= render_block(
-						array(
-							'blockName'    => (string) $section['block'],
-							'attrs'        => $attrs,
-							'innerBlocks'  => array(),
-							'innerHTML'    => '',
-							'innerContent' => array(),
-						)
-					);
+			} else {
+				foreach ( $this->get_section_blocks( $section ) as $block_name ) {
+					if ( ! WP_Block_Type_Registry::get_instance()->is_registered( $block_name ) ) {
+						continue;
+					}
+
+					$block_html = '';
+
+					foreach ( $this->get_block_instances( $event_id, $section, $block_name ) as $attrs ) {
+						$block_html .= render_block(
+							array(
+								'blockName'    => $block_name,
+								'attrs'        => $attrs,
+								'innerBlocks'  => array(),
+								'innerHTML'    => '',
+								'innerContent' => array(),
+							)
+						);
+					}
+
+					if ( $this->has_visible_content( $block_html ) ) {
+						$content .= $block_html;
+						$shown[]  = $block_name;
+					}
 				}
 			}
 
@@ -239,9 +251,7 @@ class EPTEC_Sidebar {
 				continue;
 			}
 
-			if ( ! empty( $section['block'] ) ) {
-				$displayed[] = (string) $section['block'];
-			}
+			$displayed = array_merge( $displayed, $shown );
 
 			$html .= sprintf(
 				'<section class="%1$s" aria-label="%2$s">%3$s</section>',
@@ -258,34 +268,85 @@ class EPTEC_Sidebar {
 	}
 
 	/**
-	 * Returns the attribute sets to render for a block section.
+	 * Returns the block names of a section.
 	 *
-	 * @param int                  $event_id Event ID.
-	 * @param array<string, mixed> $section  Section.
+	 * @param array<string, mixed> $section Section.
+	 * @return string[]
+	 */
+	private function get_section_blocks( array $section ) {
+		if ( ! empty( $section['blocks'] ) ) {
+			return array_values( array_filter( array_map( 'strval', (array) $section['blocks'] ) ) );
+		}
+
+		return ! empty( $section['block'] ) ? array( (string) $section['block'] ) : array();
+	}
+
+	/**
+	 * Returns the attribute sets to render for a block of a section.
+	 *
+	 * `attrs` and `instances` apply to every block of the section, or to one
+	 * block when keyed by its name.
+	 *
+	 * @param int                  $event_id   Event ID.
+	 * @param array<string, mixed> $section    Section.
+	 * @param string               $block_name Block name.
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function get_block_instances( $event_id, array $section ) {
-		$overrides = isset( $section['attrs'] ) ? (array) $section['attrs'] : array();
-		$found     = $this->find_blocks( $this->get_parsed_content( $event_id ), (string) $section['block'] );
+	private function get_block_instances( $event_id, array $section, $block_name ) {
+		$overrides = $this->get_block_setting( $section, 'attrs', $block_name );
+		$overrides = is_array( $overrides ) ? $overrides : array();
+		$instances = $this->get_block_setting( $section, 'instances', $block_name );
+		$found     = $this->find_blocks( $this->get_parsed_content( $event_id ), $block_name );
 		$sets      = array();
 
 		if ( $found ) {
 			foreach ( $found as $block ) {
 				$sets[] = isset( $block['attrs'] ) ? (array) $block['attrs'] : array();
 			}
-		} elseif ( ! empty( $section['instances'] ) && is_callable( $section['instances'] ) ) {
-			$sets = (array) call_user_func( $section['instances'], $event_id );
+		} elseif ( is_callable( $instances ) ) {
+			$sets = (array) call_user_func( $instances, $event_id );
 		} else {
 			$sets = array( array() );
 		}
 
-		$instances = array();
+		$result = array();
 
 		foreach ( $sets as $attrs ) {
-			$instances[] = array_merge( (array) $attrs, $overrides );
+			$result[] = array_merge( (array) $attrs, $overrides );
 		}
 
-		return $instances;
+		return $result;
+	}
+
+	/**
+	 * Returns a section setting for one of its blocks.
+	 *
+	 * @param array<string, mixed> $section    Section.
+	 * @param string               $key        `attrs` or `instances`.
+	 * @param string               $block_name Block name.
+	 * @return mixed
+	 */
+	private function get_block_setting( array $section, $key, $block_name ) {
+		if ( ! isset( $section[ $key ] ) ) {
+			return null;
+		}
+
+		$value = $section[ $key ];
+
+		// Keyed by block name.
+		if ( is_array( $value ) && ! is_callable( $value ) && isset( $value[ $block_name ] ) && false !== strpos( $block_name, '/' ) ) {
+			return $value[ $block_name ];
+		}
+
+		if ( is_array( $value ) && ! is_callable( $value ) ) {
+			foreach ( array_keys( $value ) as $k ) {
+				if ( is_string( $k ) && false !== strpos( $k, '/' ) ) {
+					return null; // Keyed by other blocks only.
+				}
+			}
+		}
+
+		return $value;
 	}
 
 	/**
