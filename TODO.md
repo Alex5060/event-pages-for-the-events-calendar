@@ -2,20 +2,27 @@
 
 Ce fichier conserve les évolutions envisagées pour les composants TEC. Elles
 doivent rester indépendantes du thème actif et préserver les comportements de
-la version 2.0.0 par défaut.
+la version 3.0.0 par défaut.
 
-## Enrichir le hero avec des badges
+## Décisions en attente
 
-- Ajouter les catégories TEC de l'événement sous forme de badges.
-- Ajouter les étiquettes WordPress de l'événement sous forme de badges.
-- Prévoir des classes CSS neutres et distinctes pour les catégories et les
-  étiquettes.
-- Définir un comportement raisonnable lorsqu'un événement possède beaucoup de
-  termes : retour à la ligne, limite éventuelle et ordre d'affichage.
-- Conserver un HTML accessible et permettre au thème de personnaliser le rendu
-  sans devoir remplacer tout le template.
-- Décider si les badges sont de simples libellés ou des liens vers leurs
-  archives respectives.
+- Une seule extension ou deux (Upcoming Events / Event Hero) pour
+  WordPress.org. Le nom définitif, le slug, le text domain et le préfixe
+  (`alex_tec_*`, `alex-tec-*`) seront renommés en une fois après ce choix.
+
+## Enrichir le hero avec des badges — fait en 3.0.0
+
+Taxonomies configurables (`alex_tec_event_hero_taxonomies`, catégories TEC par
+défaut), liens vers les archives (`alex_tec_event_hero_link_terms`), limite par
+taxonomie avec badge « +N » (`alex_tec_event_hero_max_terms`), listes
+accessibles avec `aria-label`, vue surchargeable par le thème. Reste à exposer
+ces choix dans la page de réglages ci-dessous.
+
+## Autres idées pour le hero
+
+- Organisateur, mention « récurrent », statut passé ou annulé.
+- Lien « Ajouter au calendrier ».
+- Image mise en avant en fond (option).
 
 ## Configurer globalement le hero
 

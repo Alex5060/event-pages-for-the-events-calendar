@@ -1,6 +1,6 @@
 <?php
 /**
- * Données, rendu et intégration TEC du hero.
+ * Data, rendering and The Events Calendar integration of the hero.
  *
  * @package Alex_TEC_Components
  */
@@ -8,19 +8,28 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Gère le composant hero d'un événement.
+ * Handles the hero header of a single event.
  */
 class Alex_TEC_Event_Hero {
 
+	const STYLE_HANDLE = 'alex-tec-single-event-hero';
+
 	/**
-	 * Instance partagée.
+	 * Shared instance.
 	 *
 	 * @var self|null
 	 */
 	private static $instance = null;
 
 	/**
-	 * Retourne l'instance partagée.
+	 * IDs of the events whose hero has been rendered during this request.
+	 *
+	 * @var array<int, true>
+	 */
+	private $rendered = array();
+
+	/**
+	 * Returns the shared instance.
 	 *
 	 * @return self
 	 */
@@ -33,20 +42,21 @@ class Alex_TEC_Event_Hero {
 	}
 
 	/**
-	 * Branche les assets et l'override ciblé.
+	 * Registers the hooks.
 	 */
 	private function __construct() {
 		add_action( 'wp_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_filter( 'tribe_template_file', array( $this, 'filter_template_file' ), 20, 3 );
+		add_filter( 'render_block_tribe/event-datetime', array( $this, 'filter_datetime_block' ), 10, 2 );
 	}
 
 	/**
-	 * Charge le CSS uniquement sur une fiche événement.
+	 * Enqueues the stylesheet on single events only.
 	 */
 	public function enqueue_assets() {
 		if ( is_singular( 'tribe_events' ) ) {
 			wp_enqueue_style(
-				'alex-tec-single-event-hero',
+				self::STYLE_HANDLE,
 				ALEX_TEC_COMPONENTS_URL . 'modules/single-event-hero/assets/single-event-hero.css',
 				array(),
 				ALEX_TEC_COMPONENTS_VERSION
@@ -55,11 +65,11 @@ class Alex_TEC_Event_Hero {
 	}
 
 	/**
-	 * Remplace le template TEC par défaut, sans prendre le pas sur un thème.
+	 * Replaces The Events Calendar default block template, never a theme one.
 	 *
-	 * @param string          $file Chemin sélectionné par TEC.
-	 * @param string[]        $name Segments du nom de template.
-	 * @param Tribe__Template $template Moteur TEC.
+	 * @param string          $file     Path selected by The Events Calendar.
+	 * @param string[]        $name     Template name segments.
+	 * @param Tribe__Template $template Template engine.
 	 * @return string
 	 */
 	public function filter_template_file( $file, $name, $template ) {
@@ -83,13 +93,38 @@ class Alex_TEC_Event_Hero {
 	}
 
 	/**
-	 * Retourne les données nécessaires au hero.
+	 * Hides the "Event Date Time" block, which repeats the hero information.
 	 *
-	 * @param int|null $event_id Identifiant de l'événement.
-	 * @return array<string, string>
+	 * @param string               $block_content Rendered block.
+	 * @param array<string, mixed> $block         Parsed block.
+	 * @return string
+	 */
+	public function filter_datetime_block( $block_content, $block ) {
+		unset( $block );
+
+		$event_id = (int) get_the_ID();
+
+		if ( ! $event_id || empty( $this->rendered[ $event_id ] ) ) {
+			return $block_content;
+		}
+
+		/**
+		 * Filters whether the "Event Date Time" block is hidden below the hero.
+		 *
+		 * @param bool $hide     Default true.
+		 * @param int  $event_id Event ID.
+		 */
+		return apply_filters( 'alex_tec_event_hero_hide_datetime_block', true, $event_id ) ? '' : $block_content;
+	}
+
+	/**
+	 * Returns the data displayed by the hero.
+	 *
+	 * @param int|null $event_id Event ID.
+	 * @return array<string, mixed>
 	 */
 	public function get_data( $event_id = null ) {
-		$event_id = $event_id ? absint( $event_id ) : get_the_ID();
+		$event_id = $event_id ? absint( $event_id ) : (int) get_the_ID();
 
 		if ( ! $event_id ) {
 			return array();
@@ -97,34 +132,36 @@ class Alex_TEC_Event_Hero {
 
 		$venue = $this->get_venue_data( $event_id );
 		$data  = array(
+			'event_id'   => $event_id,
 			'title'      => get_the_title( $event_id ),
 			'date_line'  => $this->get_date_line( $event_id ),
 			'venue_name' => $venue['name'],
 			'address'    => $venue['address'],
 			'cost'       => $this->get_cost_label( $event_id ),
+			'terms'      => $this->get_term_groups( $event_id ),
 		);
 
 		/**
-		 * Filtre les données neutres du hero.
+		 * Filters the hero data.
 		 *
-		 * @param array<string, string> $data Données du composant.
-		 * @param int                   $event_id Identifiant de l'événement.
+		 * @param array<string, mixed> $data {
+		 *     @type int    $event_id   Event ID.
+		 *     @type string $title      Event title.
+		 *     @type string $date_line  Date and time range.
+		 *     @type string $venue_name Venue name.
+		 *     @type string $address    Venue address.
+		 *     @type string $cost       Cost label.
+		 *     @type array  $terms      Term groups, see get_term_groups().
+		 * }
+		 * @param int                  $event_id Event ID.
 		 */
-		$data = apply_filters( 'alex_tec_event_hero_data', $data, $event_id );
-
-		/**
-		 * Filtre historique conservé pour CLAIR.
-		 *
-		 * @param array<string, string> $data Données du composant.
-		 * @param int                   $event_id Identifiant de l'événement.
-		 */
-		return apply_filters( 'clair_event_hero_data', $data, $event_id );
+		return (array) apply_filters( 'alex_tec_event_hero_data', $data, $event_id );
 	}
 
 	/**
-	 * Affiche le composant.
+	 * Renders the hero.
 	 *
-	 * @param int|null $event_id Identifiant de l'événement.
+	 * @param int|null $event_id Event ID.
 	 */
 	public function render( $event_id = null ) {
 		$event_hero = $this->get_data( $event_id );
@@ -133,13 +170,121 @@ class Alex_TEC_Event_Hero {
 			return;
 		}
 
-		require __DIR__ . '/../views/hero.php';
+		$event_hero = wp_parse_args(
+			$event_hero,
+			array(
+				'event_id'   => 0,
+				'title'      => '',
+				'date_line'  => '',
+				'venue_name' => '',
+				'address'    => '',
+				'cost'       => '',
+				'terms'      => array(),
+			)
+		);
+
+		$this->rendered[ (int) $event_hero['event_id'] ] = true;
+
+		ob_start();
+		require alex_tec_components_locate_view( 'single-event-hero', 'hero' );
+		$html = (string) ob_get_clean();
+
+		/**
+		 * Filters the rendered HTML of the hero.
+		 *
+		 * @param string               $html       Rendered HTML.
+		 * @param array<string, mixed> $event_hero Hero data.
+		 */
+		echo apply_filters( 'alex_tec_event_hero_html', $html, $event_hero ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- The view escapes its output.
 	}
 
 	/**
-	 * Normalise le prix.
+	 * Returns the terms to display as badges, grouped by taxonomy.
 	 *
-	 * @param int $event_id Identifiant.
+	 * @param int $event_id Event ID.
+	 * @return array<int, array{taxonomy:string,label:string,items:array<int, array{name:string,slug:string,url:string}>,hidden:int}>
+	 */
+	private function get_term_groups( $event_id ) {
+		/**
+		 * Filters the taxonomies displayed as badges, in display order.
+		 *
+		 * Any taxonomy attached to events can be used, e.g.
+		 * `array( 'tribe_events_cat', 'post_tag' )`. Return an empty array to
+		 * hide the badges.
+		 *
+		 * @param string[] $taxonomies Default `array( 'tribe_events_cat' )`.
+		 * @param int      $event_id   Event ID.
+		 */
+		$taxonomies = (array) apply_filters( 'alex_tec_event_hero_taxonomies', array( 'tribe_events_cat' ), $event_id );
+
+		/**
+		 * Filters whether badges link to their term archive.
+		 *
+		 * @param bool $link     Default true.
+		 * @param int  $event_id Event ID.
+		 */
+		$link = (bool) apply_filters( 'alex_tec_event_hero_link_terms', true, $event_id );
+
+		/**
+		 * Filters the maximum number of badges per taxonomy (0 = no limit).
+		 *
+		 * @param int $max      Default 0.
+		 * @param int $event_id Event ID.
+		 */
+		$max    = max( 0, (int) apply_filters( 'alex_tec_event_hero_max_terms', 0, $event_id ) );
+		$groups = array();
+
+		foreach ( array_unique( array_map( 'sanitize_key', $taxonomies ) ) as $taxonomy ) {
+			if ( ! taxonomy_exists( $taxonomy ) || ! is_object_in_taxonomy( 'tribe_events', $taxonomy ) ) {
+				continue;
+			}
+
+			$taxonomy_object = get_taxonomy( $taxonomy );
+
+			if ( ! $taxonomy_object || ! $taxonomy_object->public ) {
+				continue;
+			}
+
+			$terms = get_the_terms( $event_id, $taxonomy );
+
+			if ( ! $terms || is_wp_error( $terms ) ) {
+				continue;
+			}
+
+			$hidden = 0;
+
+			if ( $max && count( $terms ) > $max ) {
+				$hidden = count( $terms ) - $max;
+				$terms  = array_slice( $terms, 0, $max );
+			}
+
+			$items = array();
+
+			foreach ( $terms as $term ) {
+				$url = $link ? get_term_link( $term ) : '';
+
+				$items[] = array(
+					'name' => $term->name,
+					'slug' => $term->slug,
+					'url'  => is_wp_error( $url ) ? '' : (string) $url,
+				);
+			}
+
+			$groups[] = array(
+				'taxonomy' => $taxonomy,
+				'label'    => $taxonomy_object->labels->name,
+				'items'    => $items,
+				'hidden'   => $hidden,
+			);
+		}
+
+		return $groups;
+	}
+
+	/**
+	 * Returns a readable cost label, "Free" for a zero cost.
+	 *
+	 * @param int $event_id Event ID.
 	 * @return string
 	 */
 	private function get_cost_label( $event_id ) {
@@ -157,14 +302,14 @@ class Alex_TEC_Event_Hero {
 		}
 
 		return (float) str_replace( ',', '.', $digits ) <= 0.0001
-			? __( 'Gratuit', 'alex-tec-components' )
+			? __( 'Free', 'alex-tec-components' )
 			: $normalized;
 	}
 
 	/**
-	 * Retourne la date et les heures sur une ligne.
+	 * Returns the date and time range on one line.
 	 *
-	 * @param int $event_id Identifiant.
+	 * @param int $event_id Event ID.
 	 * @return string
 	 */
 	private function get_date_line( $event_id ) {
@@ -172,7 +317,12 @@ class Alex_TEC_Event_Hero {
 			return '';
 		}
 
-		$date       = tribe_get_start_date( $event_id, false, get_option( 'date_format' ) );
+		$date = tribe_get_start_date( $event_id, false, get_option( 'date_format' ) );
+
+		if ( function_exists( 'tribe_event_is_all_day' ) && tribe_event_is_all_day( $event_id ) ) {
+			return (string) $date;
+		}
+
 		$start_time = tribe_get_start_date( $event_id, false, get_option( 'time_format' ) );
 		$end_time   = function_exists( 'tribe_get_end_date' )
 			? tribe_get_end_date( $event_id, false, get_option( 'time_format' ) )
@@ -183,13 +333,13 @@ class Alex_TEC_Event_Hero {
 			$time = $start_time . ' – ' . $end_time;
 		}
 
-		return $time ? trim( $date . ' · ' . $time ) : $date;
+		return $time ? trim( $date . ' · ' . $time ) : (string) $date;
 	}
 
 	/**
-	 * Retourne le nom et l'adresse du lieu.
+	 * Returns the venue name and address.
 	 *
-	 * @param int $event_id Identifiant.
+	 * @param int $event_id Event ID.
 	 * @return array{name:string,address:string}
 	 */
 	private function get_venue_data( $event_id ) {
