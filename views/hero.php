@@ -26,32 +26,6 @@ defined( 'ABSPATH' ) || exit;
 
 				<h1 class="wp-block-heading"><?php echo esc_html( $event_hero['title'] ); ?></h1>
 
-				<div class="alex-tec-event-hero__lines">
-					<?php if ( $event_hero['date_line'] ) : ?>
-						<div class="alex-tec-event-hero__date">
-							<?php echo esc_html( $event_hero['date_line'] ); ?>
-						</div>
-					<?php endif; ?>
-
-					<?php if ( $event_hero['venue_name'] ) : ?>
-						<div class="alex-tec-event-hero__venue">
-							<?php echo esc_html( $event_hero['venue_name'] ); ?>
-						</div>
-					<?php endif; ?>
-
-					<?php if ( $event_hero['address'] ) : ?>
-						<div class="alex-tec-event-hero__address">
-							<?php echo esc_html( $event_hero['address'] ); ?>
-						</div>
-					<?php endif; ?>
-				</div>
-
-				<?php if ( $event_hero['status_reason'] ) : ?>
-					<p class="alex-tec-event-hero__status-reason">
-						<?php echo esc_html( $event_hero['status_reason'] ); ?>
-					</p>
-				<?php endif; ?>
-
 				<?php if ( ! empty( $event_hero['terms'] ) ) : ?>
 					<div class="alex-tec-event-hero__terms">
 						<?php foreach ( (array) $event_hero['terms'] as $alex_tec_group ) : ?>
@@ -91,6 +65,32 @@ defined( 'ABSPATH' ) || exit;
 							</ul>
 						<?php endforeach; ?>
 					</div>
+				<?php endif; ?>
+
+				<div class="alex-tec-event-hero__lines">
+					<?php if ( $event_hero['date_line'] ) : ?>
+						<div class="alex-tec-event-hero__date">
+							<?php echo esc_html( $event_hero['date_line'] ); ?>
+						</div>
+					<?php endif; ?>
+
+					<?php if ( $event_hero['venue_name'] ) : ?>
+						<div class="alex-tec-event-hero__venue">
+							<?php echo esc_html( $event_hero['venue_name'] ); ?>
+						</div>
+					<?php endif; ?>
+
+					<?php if ( $event_hero['address'] ) : ?>
+						<div class="alex-tec-event-hero__address">
+							<?php echo esc_html( $event_hero['address'] ); ?>
+						</div>
+					<?php endif; ?>
+				</div>
+
+				<?php if ( $event_hero['status_reason'] ) : ?>
+					<p class="alex-tec-event-hero__status-reason">
+						<?php echo esc_html( $event_hero['status_reason'] ); ?>
+					</p>
 				<?php endif; ?>
 
 				<?php if ( ! empty( $event_hero['calendar_links'] ) ) : ?>
