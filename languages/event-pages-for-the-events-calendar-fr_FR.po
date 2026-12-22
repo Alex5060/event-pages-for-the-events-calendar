@@ -3,8 +3,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Event Pages for The Events Calendar\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/event-pages-for-the-events-calendar\n"
-"POT-Creation-Date: 2026-12-21 20:12+0000\n"
-"PO-Revision-Date: 2026-12-21 20:12+0000\n"
+"POT-Creation-Date: 2026-12-22 16:50+0000\n"
+"PO-Revision-Date: 2026-12-22 16:50+0000\n"
 "Language: fr_FR\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -164,30 +164,30 @@ msgstr "Ordre"
 msgid "Element"
 msgstr "Élément"
 
-#: includes/class-settings-page.php:369
+#: includes/class-settings-page.php:370
 #, php-format
 msgid "Move %s up"
 msgstr "Monter %s"
 
-#: includes/class-settings-page.php:378
+#: includes/class-settings-page.php:379
 #, php-format
 msgid "Move %s down"
 msgstr "Descendre %s"
 
-#: includes/class-settings-page.php:398
+#: includes/class-settings-page.php:400
 #, php-format
 msgid "%1$s on %2$s"
 msgstr "%1$s sur %2$s"
 
-#: includes/class-settings-page.php:430
+#: includes/class-settings-page.php:432
 msgid "— None —"
 msgstr "— Aucune —"
 
-#: includes/class-settings-page.php:443
+#: includes/class-settings-page.php:445
 msgid "A synced pattern shown in the sidebar of every event: a donation button, a contact, a newsletter form..."
 msgstr "Une composition synchronisée affichée dans la colonne de chaque événement : bouton de don, contact, formulaire de newsletter…"
 
-#: includes/class-settings-page.php:444
+#: includes/class-settings-page.php:446
 msgid "Manage patterns"
 msgstr "Gérer les compositions"
 
@@ -207,7 +207,7 @@ msgstr "Mobile"
 msgid "Categories"
 msgstr "Catégories"
 
-#: includes/class-settings.php:58 includes/class-sidebar.php:140
+#: includes/class-settings.php:58 includes/class-sidebar.php:141
 msgid "Date and time"
 msgstr "Date et heure"
 
@@ -227,35 +227,43 @@ msgstr "Liens « Ajouter au calendrier »"
 msgid "Date and time, with \"Add to calendar\""
 msgstr "Date et heure, avec « Ajouter au calendrier »"
 
-#: includes/class-settings.php:73 includes/class-sidebar.php:144
+#: includes/class-settings.php:73 includes/class-sidebar.php:145
 msgid "Venue"
 msgstr "Lieu"
 
-#: includes/class-settings.php:74 includes/class-sidebar.php:148
+#: includes/class-settings.php:74 includes/class-sidebar.php:149
 msgid "Price"
 msgstr "Prix"
 
-#: includes/class-settings.php:75 includes/class-sidebar.php:152
+#: includes/class-settings.php:75
+msgid "RSVP and tickets (Event Tickets)"
+msgstr "Réservations et billets (Event Tickets)"
+
+#: includes/class-settings.php:76 includes/class-sidebar.php:158
 msgid "Website"
 msgstr "Site web"
 
-#: includes/class-settings.php:76 includes/class-sidebar.php:157
+#: includes/class-settings.php:77 includes/class-sidebar.php:163
 msgid "Organizer"
 msgstr "Organisateur"
 
-#: includes/class-settings.php:77
+#: includes/class-settings.php:78
 msgid "Free zone (synced pattern)"
 msgstr "Zone libre (composition synchronisée)"
 
-#: includes/class-sidebar.php:162
+#: includes/class-sidebar.php:153
+msgid "RSVP and tickets"
+msgstr "Réservations et billets"
+
+#: includes/class-sidebar.php:168
 msgid "More information"
 msgstr "Plus d’informations"
 
-#: includes/class-sidebar.php:173
+#: includes/class-sidebar.php:183
 msgid "Status"
 msgstr "Statut"
 
-#: includes/class-sidebar.php:552
+#: includes/class-sidebar.php:711
 msgid "Event website"
 msgstr "Site de l’événement"
 

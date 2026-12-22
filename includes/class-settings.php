@@ -68,14 +68,22 @@ class EPTEC_Settings {
 	 * @return array<string, string>
 	 */
 	public static function sidebar_sections() {
-		return array(
+		$sections = array(
 			'datetime'  => __( 'Date and time, with "Add to calendar"', 'event-pages-for-the-events-calendar' ),
 			'venue'     => __( 'Venue', 'event-pages-for-the-events-calendar' ),
 			'price'     => __( 'Price', 'event-pages-for-the-events-calendar' ),
+			'tickets'   => __( 'RSVP and tickets (Event Tickets)', 'event-pages-for-the-events-calendar' ),
 			'website'   => __( 'Website', 'event-pages-for-the-events-calendar' ),
 			'organizer' => __( 'Organizer', 'event-pages-for-the-events-calendar' ),
 			'free'      => __( 'Free zone (synced pattern)', 'event-pages-for-the-events-calendar' ),
 		);
+
+		// Only listed when Event Tickets is active.
+		if ( ! EPTEC_Sidebar::has_event_tickets() ) {
+			unset( $sections['tickets'] );
+		}
+
+		return $sections;
 	}
 
 	/**

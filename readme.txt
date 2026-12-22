@@ -4,7 +4,7 @@ Tags: events, the events calendar, event page, event header, hero
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -24,7 +24,7 @@ The hero shows:
 
 A canceled event keeps its date and venue but hides its cost; a postponed event shows its date as "Originally scheduled for…". The "Event Date Time" block is hidden below the hero, which already shows the same information.
 
-The sidebar shows The Events Calendar's own blocks, rendered for the event: date and time with the "Add to calendar" links in the same card, venue (with its map), price, website and organizer. Empty sections are skipped, and a block shown in the sidebar is hidden in the content so nothing appears twice. On small screens the sidebar goes between the hero and the content. A map plugin that replaces The Events Calendar's venue map also works in the sidebar.
+The sidebar shows The Events Calendar's own blocks, rendered for the event: date and time with the "Add to calendar" links in the same card, venue (with its map), price, website and organizer. With Event Tickets, the RSVP and ticket forms get their own card, only for events that have some. Empty sections are skipped, and a block shown in the sidebar is hidden in the content so nothing appears twice. On small screens the sidebar goes between the hero and the content. A map plugin that replaces The Events Calendar's venue map also works in the sidebar.
 
 Choose what each page shows in Events > Event page:
 
@@ -56,7 +56,7 @@ Filters for developers, applied after the settings:
 * `eptec_hide_datetime_block`: hide the "Event Date Time" block below the hero. Default `true`, `false` when the hero date is hidden on some devices.
 * `eptec_hero_data` and `eptec_hero_html`: hero data and HTML.
 * `eptec_sidebar_enabled`: show the sidebar. Default from the settings.
-* `eptec_sidebar_sections`: sidebar sections, ordered by the settings. Remove a key to hide one, reorder the array, or add a section with a `block` (or several `blocks` in the same card, with optional `attrs`) or a `callback` returning HTML. `devices` lists the devices a section shows on (`desktop`, `tablet`, `mobile`).
+* `eptec_sidebar_sections`: sidebar sections, ordered by the settings. Remove a key to hide one, reorder the array, or add a section with a `block` (or several `blocks` in the same card, with optional `attrs`) or a `callback` returning HTML. `devices` lists the devices a section shows on (`desktop`, `tablet`, `mobile`). `condition`, a callback receiving the event ID, can skip a section.
 * `eptec_sidebar_position`: `right` or `left`. Default from the settings.
 * `eptec_sidebar_mobile_position`: `before` or `after` the content on tablets and phones. Default from the settings.
 * `eptec_sidebar_free_pattern`: ID of the synced pattern shown in the free zone.
@@ -91,6 +91,16 @@ No. The plugin only changes single event pages of The Events Calendar.
 The hero is used for events built with the block editor. Check that your theme does not provide its own `tribe/events/single-event-blocks.php` template; if it does, call `eptec_render_event_hero()` from it.
 
 == Changelog ==
+
+= 1.3.0 =
+
+* New: "RSVP and tickets" sidebar section with Event Tickets. It shows the RSVP and ticket forms of the event, and the link to the visitor's reservations, only when the event has RSVPs or tickets. Events made with the classic editor keep the forms in their content.
+* New: sidebar sections accept a `condition` callback.
+* Fixed: an empty block the sidebar handles, such as the venue of an event without venue, no longer leaves an empty frame in the content.
+
+= 1.2.1 =
+
+* Sidebar: the venue address and map are stacked, the map full width, instead of side by side in the card. Works with the Google map and with MapSwap's OpenStreetMap map.
 
 = 1.2.0 =
 

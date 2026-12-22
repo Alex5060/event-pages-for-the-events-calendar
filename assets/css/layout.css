@@ -80,6 +80,108 @@
 	margin-bottom: 0;
 }
 
+/*
+ * Venue: TEC puts the address and the map side by side from 768px, too narrow
+ * for a card. Stack them, the map full width (Google, or Leaflet with MapSwap).
+ */
+.eptec-sidebar .tribe-block__venue,
+.eptec-sidebar .tribe-block__venue.tribe-block__venue--has-map {
+	flex-direction: column;
+	max-width: none;
+}
+
+.eptec-sidebar .tribe-block__venue .tribe-block__venue__meta,
+.eptec-sidebar .tribe-block__venue .tribe-block__venue__map {
+	width: 100%;
+	margin-right: 0;
+}
+
+.eptec-sidebar .tribe-block__venue__map {
+	margin-top: .75rem;
+	border-radius: calc(var(--eptec-section-radius) / 2);
+	overflow: hidden;
+}
+
+.eptec-sidebar .tribe-block__venue__map iframe,
+.eptec-sidebar .tribe-block__venue__map .leaflet-map,
+.eptec-sidebar .tribe-block__venue__map .mapswap-click-to-load {
+	width: 100% !important;
+	max-width: 100%;
+}
+
+/*
+ * RSVP and tickets (Event Tickets): their forms are cards of their own, laid
+ * out in columns from 768px wide screens. In the sidebar card, drop their
+ * frame and stack them. Prefixed with .eptec-layout to win over the Event
+ * Tickets styles, printed later in the page.
+ */
+.eptec-layout .eptec-sidebar__section--tickets .tribe-tickets__rsvp-wrapper,
+.eptec-layout .eptec-sidebar__section--tickets .tribe-tickets__tickets-form,
+.eptec-layout .eptec-sidebar__section--tickets .tribe-block__rsvp {
+	max-width: none;
+	margin: 0;
+	padding-right: 0;
+	padding-left: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+}
+
+.eptec-layout .eptec-sidebar__section--tickets .tribe-tickets__tickets-form {
+	padding-top: 0;
+}
+
+.eptec-layout .eptec-sidebar__section--tickets .tribe-common.event-tickets + .tribe-common.event-tickets {
+	margin-top: 1rem;
+}
+
+.eptec-layout .eptec-sidebar__section--tickets .tribe-tickets__rsvp {
+	flex-direction: column;
+	margin-right: 0;
+	margin-left: 0;
+	padding: 0;
+}
+
+.eptec-layout .eptec-sidebar__section--tickets .tribe-tickets__rsvp > .tribe-common-g-col {
+	width: 100%;
+	max-width: none;
+	padding-right: 0;
+	padding-left: 0;
+	border: 0;
+}
+
+.eptec-layout .eptec-sidebar__section--tickets .tribe-tickets__rsvp-actions-wrapper {
+	margin-top: 1rem;
+}
+
+.eptec-layout .eptec-sidebar__section--tickets .tribe-tickets__rsvp-actions {
+	width: auto;
+	max-width: none;
+}
+
+.eptec-layout .eptec-sidebar__section--tickets .tribe-tickets__rsvp-form-wrapper {
+	padding: 0;
+}
+
+.eptec-layout .eptec-sidebar__section--tickets .tribe-tickets__rsvp-form-content {
+	margin-bottom: 0;
+}
+
+.eptec-layout .eptec-sidebar__section--tickets .tribe-tickets__rsvp-form-buttons {
+	flex-wrap: nowrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: .75rem 1.25rem;
+}
+
+.eptec-layout .eptec-sidebar__section--tickets .tribe-tickets__rsvp-form-button {
+	flex: none;
+	width: auto;
+	margin: 0;
+	white-space: nowrap;
+}
+
 /* TEC spaces these out for the content column; in a card the gap is enough. */
 .eptec-sidebar .tribe-events-schedule__datetime,
 .eptec-sidebar .tribe-events-c-subscribe-dropdown {
