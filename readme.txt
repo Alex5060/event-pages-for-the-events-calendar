@@ -96,6 +96,7 @@ The hero is used for events built with the block editor. Check that your theme d
 
 * New: "RSVP and tickets" sidebar section with Event Tickets. It shows the RSVP and ticket forms of the event, and the link to the visitor's reservations, only when the event has RSVPs or tickets. Events made with the classic editor keep the forms in their content.
 * New: sidebar sections accept a `condition` callback.
+* Fixed: an empty block the sidebar handles, such as the venue of an event without venue, no longer leaves an empty frame in the content.
 
 = 1.2.1 =
 

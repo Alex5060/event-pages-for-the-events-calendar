@@ -40,6 +40,13 @@ class EPTEC_Sidebar {
 	private $displayed_blocks = array();
 
 	/**
+	 * Block names the sidebar rendered, shown or empty, per event ID.
+	 *
+	 * @var array<int, string[]>
+	 */
+	private $managed_blocks = array();
+
+	/**
 	 * Parsed blocks of the event content, per event ID.
 	 *
 	 * @var array<int, array<int, array<string, mixed>>>
@@ -258,7 +265,7 @@ class EPTEC_Sidebar {
 		$event_id = absint( $event_id );
 
 		// Nothing hidden in the content until this render says otherwise.
-		unset( $this->displayed_blocks[ $event_id ] );
+		unset( $this->displayed_blocks[ $event_id ], $this->managed_blocks[ $event_id ] );
 
 		if ( ! $event_id || ! $this->is_enabled( $event_id ) ) {
 			return '';
@@ -266,6 +273,7 @@ class EPTEC_Sidebar {
 
 		$html      = '';
 		$displayed = array();
+		$managed   = array();
 
 		// Parse the content once per render, never from an earlier one.
 		unset( $this->parsed_content[ $event_id ] );
@@ -289,6 +297,8 @@ class EPTEC_Sidebar {
 					if ( ! WP_Block_Type_Registry::get_instance()->is_registered( $block_name ) ) {
 						continue;
 					}
+
+					$managed[] = $block_name;
 
 					$block_html = '';
 
@@ -333,6 +343,7 @@ class EPTEC_Sidebar {
 
 		$this->rendering                     = false;
 		$this->displayed_blocks[ $event_id ] = $displayed;
+		$this->managed_blocks[ $event_id ]   = array_values( array_unique( $managed ) );
 
 		return $html;
 	}
@@ -748,11 +759,17 @@ class EPTEC_Sidebar {
 
 		$event_id = (int) get_the_ID();
 
-		if ( empty( $this->displayed_blocks[ $event_id ] ) ) {
-			return $block_content;
+		if ( ! empty( $this->displayed_blocks[ $event_id ] ) && in_array( $block['blockName'], $this->displayed_blocks[ $event_id ], true ) ) {
+			return '';
 		}
 
-		return in_array( $block['blockName'], $this->displayed_blocks[ $event_id ], true ) ? '' : $block_content;
+		// A block the sidebar handles but found empty, such as the venue
+		// block of an event without venue, would only leave an empty frame.
+		if ( ! empty( $this->managed_blocks[ $event_id ] ) && in_array( $block['blockName'], $this->managed_blocks[ $event_id ], true ) && ! $this->has_visible_content( $block_content ) ) {
+			return '';
+		}
+
+		return $block_content;
 	}
 
 	/**
