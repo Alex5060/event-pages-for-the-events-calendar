@@ -133,7 +133,7 @@ class EPTEC_Sidebar {
 	 * Returns the sections of the sidebar, in display order.
 	 *
 	 * @param int $event_id Event ID.
-	 * @return array<string, array{label:string,block?:string,blocks?:string[],attrs?:array<string, mixed>,instances?:callable,callback?:callable}>
+	 * @return array<string, array{label:string,block?:string,blocks?:string[],attrs?:array<string, mixed>,instances?:callable,callback?:callable,condition?:callable}>
 	 */
 	public function get_sections( $event_id ) {
 		$sections = array(
@@ -148,6 +148,11 @@ class EPTEC_Sidebar {
 			'price'     => array(
 				'label' => __( 'Price', 'event-pages-for-the-events-calendar' ),
 				'block' => 'tribe/event-price',
+			),
+			'tickets'   => array(
+				'label'     => __( 'RSVP and tickets', 'event-pages-for-the-events-calendar' ),
+				'blocks'    => array( 'tribe/rsvp', 'tribe/tickets' ),
+				'condition' => array( $this, 'prepare_tickets' ),
 			),
 			'website'   => array(
 				'label'     => __( 'Website', 'event-pages-for-the-events-calendar' ),
@@ -164,6 +169,10 @@ class EPTEC_Sidebar {
 				'callback' => array( $this, 'render_free_zone' ),
 			),
 		);
+
+		if ( ! self::has_event_tickets() ) {
+			unset( $sections['tickets'] );
+		}
 
 		$sections = $this->apply_settings( $sections );
 
@@ -190,6 +199,9 @@ class EPTEC_Sidebar {
 		 * organizer...). When the content has none, it renders the attribute
 		 * sets returned by the optional `instances` callback, or the block once
 		 * with its defaults. `attrs`, when given, override those attributes.
+		 *
+		 * `condition`, when given, is called with the event ID: the section is
+		 * skipped when it returns false.
 		 *
 		 * The sections arrive ordered and filtered by the settings. `devices`
 		 * lists the screens a section is shown on (`desktop`, `tablet`,
@@ -265,6 +277,10 @@ class EPTEC_Sidebar {
 			$content = '';
 
 			$shown = array();
+
+			if ( ! empty( $section['condition'] ) && is_callable( $section['condition'] ) && ! call_user_func( $section['condition'], $event_id ) ) {
+				continue;
+			}
 
 			if ( ! empty( $section['callback'] ) && is_callable( $section['callback'] ) ) {
 				$content = (string) call_user_func( $section['callback'], $event_id );
@@ -487,6 +503,53 @@ class EPTEC_Sidebar {
 				'innerContent' => array(),
 			)
 		);
+	}
+
+	/**
+	 * Tells whether Event Tickets is active.
+	 *
+	 * @return bool
+	 */
+	public static function has_event_tickets() {
+		return class_exists( 'Tribe__Tickets__Main' ) && class_exists( 'Tribe__Tickets__Tickets' );
+	}
+
+	/**
+	 * Condition of the tickets section: the event has RSVPs or tickets, and
+	 * is built with blocks.
+	 *
+	 * Events made with the classic editor get their forms from Event Tickets
+	 * in the content, so the sidebar leaves them there. The blocks read the
+	 * event from the Event Tickets template, set here.
+	 *
+	 * @param int $event_id Event ID.
+	 * @return bool
+	 */
+	public function prepare_tickets( $event_id ) {
+		if ( ! self::has_event_tickets() || ! has_blocks( $event_id ) ) {
+			return false;
+		}
+
+		$tickets = Tribe__Tickets__Tickets::get_event_tickets( $event_id );
+
+		if ( empty( $tickets ) ) {
+			return false;
+		}
+
+		if ( function_exists( 'tribe' ) ) {
+			try {
+				tribe( 'tickets.editor.template' )->add_template_globals(
+					array(
+						'post_id' => $event_id,
+						'post'    => get_post( $event_id ),
+					)
+				);
+			} catch ( Throwable $e ) {
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	/**

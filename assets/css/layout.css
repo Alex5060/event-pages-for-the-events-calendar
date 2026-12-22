@@ -109,6 +109,36 @@
 	max-width: 100%;
 }
 
+/*
+ * RSVP and tickets (Event Tickets): their forms are cards of their own. In
+ * the sidebar card, keep their content and drop the frame.
+ */
+.eptec-sidebar .eptec-sidebar__section--tickets .tribe-tickets__rsvp-wrapper,
+.eptec-sidebar .eptec-sidebar__section--tickets .tribe-tickets__tickets-form,
+.eptec-sidebar .eptec-sidebar__section--tickets .tribe-block__rsvp {
+	max-width: none;
+	margin: 0;
+	padding-right: 0;
+	padding-left: 0;
+	border: 0;
+	border-radius: 0;
+	background: none;
+	box-shadow: none;
+}
+
+.eptec-sidebar .eptec-sidebar__section--tickets .tribe-tickets__rsvp {
+	padding-right: 0;
+	padding-left: 0;
+}
+
+.eptec-sidebar .eptec-sidebar__section--tickets .tribe-tickets__tickets-form {
+	padding-top: 0;
+}
+
+.eptec-sidebar .eptec-sidebar__section--tickets .tribe-common.event-tickets + .tribe-common.event-tickets {
+	margin-top: 1rem;
+}
+
 /* TEC spaces these out for the content column; in a card the gap is enough. */
 .eptec-sidebar .tribe-events-schedule__datetime,
 .eptec-sidebar .tribe-events-c-subscribe-dropdown {
